@@ -15,6 +15,21 @@ Full fretboard E2–E6, A4 = 440 Hz fixed, noise gating, latency budgets from th
 built-in latency instrumentation, debug-only WAV recording through the app's own audio path,
 and an offline test harness. Minimum Android 10."
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: How is "pitch error ≤ ±3 cents" on real guitar recordings measured? → A: At least 95% of
+  frames in the sustained part of each note are within ±3 cents of the labeled pitch.
+- Q: What minimum labeled dataset is required for accuracy acceptance? → A: On each of the six
+  strings: open, fret 5, 7, 12, and 17 (where the guitar has it), each plucked 3 times
+  (about 90 notes).
+- Q: Within how many cents does the app show the in-tune indication? → A: ±3 cents.
+- Q: Which language is the UI text in? → A: English and Vietnamese, following the system
+  language, with English as the default.
+- Q: May the screen turn off on the system timeout while the tuner is open? → A: No. The
+  screen stays on for as long as the tuner is visible in the foreground.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the pitch of any note I play (Priority: P1)
@@ -176,6 +191,11 @@ connected and confirm it produces a report covering every accuracy criterion.
   foreground, and resume listening when it returns.
 - **FR-011**: If no microphone input can be opened, the app MUST show a clear message instead of
   a blank or frozen screen.
+- **FR-026**: All user-facing text (permission explanation, messages, labels) MUST be available
+  in English and Vietnamese, selected by the system language, with English used for any other
+  language. Note names use the same notation in both languages.
+- **FR-027**: The screen MUST stay on while the tuner is visible in the foreground, and the app
+  MUST NOT keep the screen on once it leaves the foreground.
 - **FR-012**: All audio processing MUST happen on the device. The app MUST NOT transmit audio,
   derived data, or usage data, and MUST NOT store audio except in the debug recording mode
   (FR-018).
@@ -216,6 +236,9 @@ connected and confirm it produces a report covering every accuracy criterion.
 - **FR-023**: The offline suite MUST evaluate labeled recordings and report the correct-note
   rate, pitch-error distribution, and octave-error rate over the sustained part of each note.
 - **FR-024**: The offline suite MUST report pass or fail for each criterion in SC-003 to SC-005.
+- **FR-025**: The labeled acceptance dataset MUST contain, on each of the six strings, the open
+  string and frets 5, 7, 12, and 17 (where the guitar has them), each plucked 3 times (about 90
+  notes). SC-004 and SC-005 are evaluated only on a dataset that meets this minimum.
 
 ### Key Entities
 
@@ -265,10 +288,6 @@ connected and confirm it produces a report covering every accuracy criterion.
 - **Reference device and accuracy targets**: success criteria apply to the reference device
   (Redmi 9T) and its built-in microphone. Other devices must work but are not acceptance
   targets for this slice.
-- **Pitch-error criterion**: the requested "pitch error ≤ ±3 cents" on real recordings is
-  interpreted as at least 95% of sustained frames within ±3 cents (SC-004), because real
-  strings drift slightly during a note.
-- **In-tune zone**: ±3 cents, matching the accuracy target for real recordings.
 - **Note naming**: sharps only (C#, not Db), scientific pitch notation (middle C = C4).
 - **Out-of-range notes**: notes outside E2–E6, including drop tunings, show no reading.
 - **Labeling**: recordings are labeled on the development computer after retrieval. The label
@@ -276,9 +295,9 @@ connected and confirm it produces a report covering every accuracy criterion.
 - **Developer-only actions**: measurement mode and recording are reached through actions that
   only a developer would use (for example, a launch command over the debugging connection). The
   exact mechanism is decided during planning.
-- **Dataset**: the developer records the initial labeled dataset (all open strings plus
-  fretted notes across the fretboard) with User Story 3. No third-party dataset is required for
-  this slice.
+- **Dataset**: the developer records the labeled dataset defined in FR-025 with User Story 3.
+  No third-party dataset is required for this slice. Notes above fret 17 (up to E6) are covered
+  by the synthesized tones (SC-003), not by recordings.
 - **Out of scope**: chord detection, ML, model-facing spectrogram features, metronome or any
   audio playback, alternate tunings, adjustable A4 reference, settings, and persistence of user
   data.
