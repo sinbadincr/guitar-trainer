@@ -32,24 +32,30 @@ Written on the host after listening to the recording.
   "recording": "20261202-162400.wav",
   "guitar": "free text",
   "segments": [
-    { "note": "A2", "string": 5, "fret": 0,
+    { "note": "A2", "string": 5, "fret": 0, "detune_cents": -20,
       "start_sec": 1.20, "sustain_start_sec": 1.35, "sustain_end_sec": 3.10 }
   ]
 }
 ```
 
-- `note` uses sharps and scientific pitch notation.
+- `note` is the open string's note (E2, A2, D3, G3, B3 or E4), `string` is 1 to 6 and must match
+  it, `fret` is always 0, `detune_cents` is optional (about -20, 0 or +20). The loader rejects a
+  segment whose note and string disagree.
 - Only frames between `sustain_start_sec` and `sustain_end_sec` count for SC-004/SC-005.
 
 ## `gt_eval` (host CLI)
 
 ```bash
-gt_eval --labels testdata/labels --recordings testdata/recordings [--report out/report.json]
+gt_eval --labels testdata/labels --recordings testdata/recordings [--lock auto|1..6] [--report out/report.json]
 gt_eval --synthetic [--report out/synth.json]
 ```
 
 - Runs the same `TunerPipeline` as the app.
-- Prints per criterion: measured value, threshold, PASS/FAIL. Also reports dataset coverage
-  against FR-025 (strings × frets 0/5/7/12/17 × 3 plucks) and marks SC-004/SC-005 as
+- Prints per criterion: measured value, threshold, PASS/FAIL, and the first-reading latency p95
+  per string. Also reports dataset coverage against FR-025 (6 strings × 6 plucks: 2 in tune,
+  2 about 20 cents flat, 2 about 20 cents sharp) and marks SC-004/SC-005/SC-012 as
   NOT EVALUATED if coverage is incomplete.
+- Default mode is automatic (SC-004, SC-005). `--lock <n>` evaluates a recording of string `n`
+  with that string locked, and `--lock each` locks the labelled string of every segment and also
+  plays every other string's recordings against it, which is what SC-012 measures.
 - Exit code 0 when all evaluated criteria pass, 1 on any failure, 2 on bad input.

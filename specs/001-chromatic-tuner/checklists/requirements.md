@@ -1,7 +1,8 @@
-# Specification Quality Checklist: Chromatic Guitar Tuner
+# Specification Quality Checklist: Guitar Tuner (open strings)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-02
+**Re-validated**: 2026-12-02 after the scope revision to six open strings with a string lock
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -40,3 +41,11 @@
   95% of frames within ±3 cents, in-tune zone ±3 cents, out-of-range notes show nothing,
   developer-only trigger mechanism deferred to the plan. Review them in `/speckit-clarify` if
   any should be changed.
+- Re-validation after the scope revision (2026-12-02): all items still pass. No
+  [NEEDS CLARIFICATION] markers; the one open design default (the 200-cent recognition window,
+  the number over the whole window and the indicator pegged beyond ±50) is recorded in
+  Clarifications and Assumptions and can be changed in `/speckit-clarify`.
+- Requirement IDs FR-001 to FR-027 keep their numbers; FR-003, FR-004, FR-005, FR-007, FR-022
+  and FR-025 changed meaning, FR-028 to FR-030 (string lock and string choice) and SC-012 are
+  new. `plan.md`, `research.md`, `data-model.md`, `contracts/` and `tasks.md` still describe the
+  chromatic scope and must be updated with `/speckit-plan` and `/speckit-tasks`.

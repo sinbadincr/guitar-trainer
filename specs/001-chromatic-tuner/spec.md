@@ -1,19 +1,21 @@
-# Feature Specification: Chromatic Guitar Tuner
+# Feature Specification: Guitar Tuner (open strings)
 
 **Feature Branch**: `001-chromatic-tuner` (no git repository yet; directory name only)
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Draft (scope revised 2026-12-02: open strings only; see Clarifications. The directory and branch name `001-chromatic-tuner` are kept so links and task IDs stay stable.)
 
-**Input**: User description: "Chromatic guitar tuner: the first end-to-end vertical slice of
-Guitar Trainer (Android). The user opens the app, grants microphone permission, and plays any
-single note on a guitar. The app shows, in real time, the detected note name and octave, how far
-it is from the nearest equal-tempered pitch in cents, and whether the signal is confident enough
-to show a reading. When nothing is played, the display rests instead of jumping between values.
-Full fretboard E2–E6, A4 = 440 Hz fixed, noise gating, latency budgets from the constitution,
-built-in latency instrumentation, debug-only WAV recording through the app's own audio path,
-and an offline test harness. Minimum Android 10."
+**Input**: User description: "Guitar tuner for the six open strings: the first end-to-end
+vertical slice of Guitar Trainer (Android). The user opens the app, grants microphone
+permission, and plucks an open string of a standard-tuned guitar. The app shows, in real time,
+which string it heard (number, note name and octave), how far it is from that string's target
+pitch in cents, and whether the signal is confident enough to show a reading. The user can tap a
+string to lock the tuner to it. When nothing is played, the display rests instead of jumping
+between values. A4 = 440 Hz fixed, noise gating, latency budgets from the constitution, built-in
+latency instrumentation, debug-only WAV recording through the app's own audio path, and an
+offline test harness. Minimum Android 10."
+(Original input was a chromatic tuner for the whole fretboard E2–E6; narrowed on 2026-12-02.)
 
 ## Clarifications
 
@@ -24,6 +26,7 @@ and an offline test harness. Minimum Android 10."
 - Q: What minimum labeled dataset is required for accuracy acceptance? → A: On each of the six
   strings: open, fret 5, 7, 12, and 17 (where the guitar has it), each plucked 3 times
   (about 90 notes).
+  (Superseded on 2026-12-02: FR-025 now asks for the six open strings only; see below.)
 - Q: Within how many cents does the app show the in-tune indication? → A: ±3 cents.
 - Q: Which language is the UI text in? → A: English and Vietnamese, following the system
   language, with English as the default.
@@ -33,40 +36,70 @@ and an offline test harness. Minimum Android 10."
   audio containing the onset is delivered to the app, not at its capture timestamp
   (constitution v2.0.1). Input latency is measured separately and counts toward end-to-end.
 
+### Session 2026-12-02 (scope revision after on-device testing)
+
+- Q: Should the tuner cover the whole fretboard (E2–E6, chromatic) or only the six open
+  strings? → A: Only the six open strings of a standard-tuned guitar (E2 82.41, A2 110.00,
+  D3 146.83, G3 196.00, B3 246.94, E4 329.63 Hz). Chromatic mode is dropped entirely, not kept
+  as an option. Reason: on the reference device the low E2 string was read as B3 (its third
+  harmonic, about 247 Hz, almost equals the open B3 string) because the phone microphone
+  suppresses low fundamentals, so a tuner that must name any note cannot be trusted there, and
+  guitarists tune open strings.
+- Q: How does the tuner decide which string is being tuned? → A: Automatically, by the nearest
+  open-string pitch; the user can tap a string on screen to lock the tuner to it, which makes it
+  look only around that string and ignore the others. Tapping the locked string again returns to
+  automatic.
+- Q: (assumption, review) How far off may a string be and still be recognised? → A (default,
+  open to change): within 200 cents (two semitones) of the string's target pitch. The nearest
+  strings are at least 400 cents apart, so the choice is unambiguous. The deviation is shown as a
+  number over that whole window; the visual indicator covers -50 to +50 cents and stays at its
+  end beyond that.
+
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - See the pitch of any note I play (Priority: P1)
+### User Story 1 - See which string I played and how far off it is (Priority: P1)
 
-A guitarist opens the app, allows microphone access once, and plays a single note anywhere on
-the fretboard. The screen immediately shows which note it is (name and octave), how many cents
-sharp or flat it is, and whether it is in tune. When the guitarist stops playing, the display
-settles into a resting state instead of showing random values.
+A guitarist opens the app, allows microphone access once, and plucks an open string. The screen
+immediately shows which string it heard (number, note name and octave), how many cents sharp or
+flat it is from that string's target pitch, and whether it is in tune. If the app picks the wrong
+string, the guitarist taps the string they mean to lock the tuner to it. When the guitarist
+stops playing, the display settles into a resting state instead of showing random values.
 
 **Why this priority**: This is the product value of the slice and the only user-facing part. It
 also exercises the whole pipeline from sound capture to on-screen feedback, which is the
 purpose of the first vertical slice (constitution, Principle VII).
 
-**Independent Test**: Install the app on the reference device, grant microphone access, play
-each open string and several fretted notes, and compare the readings with a trusted reference
-tuner or with known reference tones.
+**Independent Test**: Install the app on the reference device, grant microphone access, pluck
+each open string in tune and deliberately detuned, in automatic and in locked mode, and compare
+the readings with a trusted reference tuner or with known reference tones.
 
 **Acceptance Scenarios**:
 
 1. **Given** the app is opened for the first time, **When** the main screen appears, **Then**
    the app asks for microphone access and explains that audio is used only on the device to
    detect pitch.
-2. **Given** microphone access is granted, **When** the guitarist plays the open A string
-   tuned exactly to 110 Hz, **Then** the screen shows "A2", a deviation of 0 cents (within the
-   accuracy limits in Success Criteria), and an in-tune indication.
-3. **Given** a note is being played 20 cents sharp, **When** the reading is shown, **Then** the
+2. **Given** microphone access is granted, **When** the guitarist plucks the open A string
+   tuned exactly to 110 Hz, **Then** the screen shows string 5, "A2", a deviation of 0 cents
+   (within the accuracy limits in Success Criteria), and an in-tune indication.
+3. **Given** a string is being played 20 cents sharp, **When** the reading is shown, **Then** the
    deviation indicator shows +20 cents and points to the sharp side, and no in-tune indication
    is shown.
-4. **Given** a note is ringing, **When** the guitarist mutes the string and the room is quiet,
+4. **Given** a string is ringing, **When** the guitarist mutes it and the room is quiet,
    **Then** within 1 second the display returns to its resting state and shows no note.
 5. **Given** the guitar is silent and the room is quiet, **When** 60 seconds pass, **Then** no
    note reading appears.
 6. **Given** microphone access was denied, **When** the main screen appears, **Then** the app
    explains that the tuner needs the microphone and offers a way to grant access.
+7. **Given** the guitarist plucks the open low E string, **When** the reading is shown, **Then**
+   it names string 6 (E2), not the open B string whose pitch matches that string's third
+   harmonic.
+8. **Given** the tuner is in automatic mode, **When** the guitarist taps a string on the screen,
+   **Then** that string is shown as locked and the tuner reports only that string; sounds that
+   belong to other strings give no reading.
+9. **Given** a string is locked, **When** the guitarist taps it again or uses the clear control,
+   **Then** the tuner returns to automatic mode.
+10. **Given** a string is more than 200 cents away from every open-string pitch (for example a
+    fretted note), **When** it is played, **Then** no reading is shown.
 
 ---
 
@@ -144,19 +177,24 @@ connected and confirm it produces a report covering every accuracy criterion.
 
 ### Edge Cases
 
-- **Note below E2 or above E6** (e.g. drop-D low D2): no reading is shown; the display stays at
-  rest. Alternate tunings are out of scope.
+- **Note that is not an open-string pitch** (a fretted note, a drop tuning, a note below E2 or
+  above E4 by more than the 200-cent capture window): no reading is shown; the display stays at
+  rest. A fretted note that falls within 200 cents of an open string is read as that string
+  being sharp or flat; fretted notes are not supported. Alternate tunings are out of scope.
 - **Several strings ringing at once** (a strummed chord): the tuner shows a reading only if one
-  pitch is confidently dominant; otherwise it stays at rest. It must not alternate rapidly
-  between notes.
-- **Strong harmonics or a played harmonic**: the reading must name the fundamental that is
-  sounding; octave errors are limited by the octave-error criterion.
+  string's pitch is confidently dominant; otherwise it stays at rest. It must not alternate
+  rapidly between strings.
+- **Strong harmonics or a played harmonic**: the reading must name the string whose fundamental
+  is sounding, never a harmonic of another string (for example the third harmonic of E2 is
+  nearly the pitch of the open B string). Harmonic errors are limited by SC-005.
 - **Note decaying slowly**: the reading stays stable while the note is above the confidence
-  threshold, then returns to rest; it must not drift to a wrong note as the sound fades.
+  threshold, then returns to rest; it must not drift to another string as the sound fades.
 - **Speech or background noise**: no reading is shown unless it forms a confident, stable pitch.
-- **Deviation of exactly ±50 cents**: the note is named consistently (rounded to the nearest
-  note, with ties going to the higher note) and must not flip between the two neighbors from
-  frame to frame.
+- **Deviation near ±50 cents or at the edge of the 200-cent window**: the string and the number
+  must not flip between values from frame to frame; the nearest string is chosen by pitch, with
+  ties going to the lower string.
+- **String locked, a different string played**: no reading is shown for the other string; the
+  lock stays until the user clears it or the app leaves the foreground.
 - **Microphone in use by another app, or low-latency input unavailable**: the tuner still works
   through the standard input path. If no microphone input is available at all, the app shows a
   clear message. Measurement records note which input path was used.
@@ -177,15 +215,21 @@ connected and confirm it produces a report covering every accuracy criterion.
   processed only on the device.
 - **FR-002**: If microphone access is denied or revoked, the app MUST explain why it is needed
   and provide a way to grant it, including when access has been permanently denied.
-- **FR-003**: The app MUST detect the fundamental pitch of a single note between E2 (82.41 Hz)
-  and E6 (1318.51 Hz) inclusive.
-- **FR-004**: The app MUST display the nearest note in twelve-tone equal temperament with
-  A4 = 440 Hz, as note name (using sharps) and octave in scientific pitch notation (e.g. "F#3").
-- **FR-005**: The app MUST display the deviation from that note in cents, in the range -50 to
-  +50, both as a number and as a visual indicator showing flat or sharp.
+- **FR-003**: The app MUST detect the fundamental pitch of a single plucked open string of a
+  standard-tuned guitar: E2 (82.41 Hz), A2 (110.00 Hz), D3 (146.83 Hz), G3 (196.00 Hz),
+  B3 (246.94 Hz) and E4 (329.63 Hz), with A4 = 440 Hz. A string is recognised when its pitch is
+  within 200 cents of its target.
+- **FR-004**: The app MUST display the recognised string (number 6 to 1) with its note name
+  (using sharps) and octave in scientific pitch notation (for example "6 · E2"). Chromatic
+  reading of arbitrary notes is not provided.
+- **FR-005**: The app MUST display the deviation from that string's target pitch in cents, as a
+  number and as a visual indicator showing flat or sharp. The number covers the whole
+  recognition window (-200 to +200 cents); the indicator covers -50 to +50 cents and stays at its
+  end beyond that.
 - **FR-006**: The app MUST show an in-tune indication when the deviation is within ±3 cents.
 - **FR-007**: The app MUST show a reading only when the detected pitch is confident and inside
-  the supported range; otherwise it MUST show a resting state with no note.
+  the recognition window of an open string (or of the locked string); otherwise it MUST show a
+  resting state with no string and no note.
 - **FR-008**: After the note stops (signal falls below the confidence threshold), the display
   MUST return to the resting state within 1 second.
 - **FR-009**: For a steady sustained note, the displayed note name MUST NOT change and the
@@ -199,6 +243,16 @@ connected and confirm it produces a report covering every accuracy criterion.
   language. Note names use the same notation in both languages.
 - **FR-027**: The screen MUST stay on while the tuner is visible in the foreground, and the app
   MUST NOT keep the screen on once it leaves the foreground.
+- **FR-028**: The app MUST show the six open strings on the tuner screen so that each can be
+  tapped. Tapping a string while the tuner is in automatic mode MUST lock the tuner to it, and
+  the locked string MUST be visibly marked.
+- **FR-029**: While a string is locked, the tuner MUST report only that string: its recognition
+  window is the same 200 cents, and pitches that belong to any other string MUST give no reading.
+  Tapping the locked string again, or a clear control, MUST return the tuner to automatic mode.
+- **FR-030**: In automatic mode the tuner MUST choose the string whose open-string pitch is the
+  nearest to the detected fundamental, and it MUST NOT report a harmonic or sub-harmonic of a
+  string as another string. The lock is not persisted: it ends when the app leaves the
+  foreground.
 - **FR-012**: All audio processing MUST happen on the device. The app MUST NOT transmit audio,
   derived data, or usage data, and MUST NOT store audio except in the debug recording mode
   (FR-018).
@@ -234,28 +288,35 @@ connected and confirm it produces a report covering every accuracy criterion.
 
 - **FR-021**: The pitch detection MUST be runnable on the development computer without an
   Android device or runtime.
-- **FR-022**: The offline suite MUST generate synthesized reference tones covering every
-  semitone from E2 to E6, including off-pitch variants (e.g. ±10 and ±25 cents) and tones with
-  harmonics, and report the pitch error for each.
+- **FR-022**: The offline suite MUST generate synthesized reference tones for each of the six
+  open-string pitches, including off-pitch variants (e.g. ±10, ±25, ±50 and ±100 cents), tones
+  with harmonics, and tones with a weak or missing fundamental (as a phone microphone delivers
+  the low strings), and report the pitch error for each, in automatic and in locked mode.
 - **FR-023**: The offline suite MUST evaluate labeled recordings and report the correct-note
   rate, pitch-error distribution, and octave-error rate over the sustained part of each note.
 - **FR-024**: The offline suite MUST report pass or fail for each criterion in SC-003 to SC-005.
-- **FR-025**: The labeled acceptance dataset MUST contain, on each of the six strings, the open
-  string and frets 5, 7, 12, and 17 (where the guitar has them), each plucked 3 times (about 90
-  notes). SC-004 and SC-005 are evaluated only on a dataset that meets this minimum.
+- **FR-025**: The labeled acceptance dataset MUST contain, on each of the six open strings, six
+  plucks: two in tune, two about 20 cents flat and two about 20 cents sharp (36 notes in all).
+  No fretted notes are recorded. SC-004 and SC-005 are evaluated only on a dataset that meets this
+  minimum, in automatic mode, and SC-012 in locked mode.
 
 ### Key Entities
 
-- **Pitch Reading**: the tuner's result at a point in time: note name, octave, deviation in
-  cents, confidence, whether it is in tune, and whether the display is at rest.
+- **Open String**: one of the six strings of a standard-tuned guitar: its number, note name,
+  octave and target frequency.
+- **Pitch Reading**: the tuner's result at a point in time: the recognised string, note name,
+  octave, deviation in cents, confidence, whether it is in tune, and whether the display is at
+  rest.
+- **String Lock**: the user's choice of one open string (or none, meaning automatic); it lasts
+  while the app is in the foreground.
 - **Latency Record**: one measurement per detected onset: an identifier, the timestamps for each
   stage, and the input path used.
 - **Measurement Session**: a set of latency records from one run, with the device, build type,
   and measurement conditions.
 - **Reference Recording**: raw input audio from the device with its sample rate, channel count,
   start time, and input path.
-- **Recording Label**: for a reference recording, the expected note and the time span of its
-  sustained part, as segments.
+- **Recording Label**: for a reference recording, the expected string and note and the time span
+  of its sustained part, as segments.
 - **Accuracy Report**: the offline suite's results per criterion, with pass or fail.
 
 ## Success Criteria *(mandatory)*
@@ -268,45 +329,54 @@ connected and confirm it produces a report covering every accuracy criterion.
   excluded here and counted in SC-002.
 - **SC-002**: On the reference device, the estimated end-to-end time from pluck to visible result
   is at most 100 ms at p95 (provisional budget per the constitution).
-- **SC-003**: For every synthesized reference tone from E2 to E6, the pitch error is within
-  ±1 cent.
-- **SC-004**: On labeled guitar recordings, the correct note is shown on at least 98% of frames
+- **SC-003**: For every synthesized reference tone at an open-string pitch (including the
+  off-pitch and weak-fundamental variants of FR-022), the pitch error is within ±1 cent and the
+  correct string is named.
+- **SC-004**: On labeled guitar recordings, the correct string is shown on at least 98% of frames
   in the sustained part of each note, and at least 95% of those frames are within ±3 cents of the
   labeled pitch.
-- **SC-005**: On labeled guitar recordings, octave errors occur on at most 1% of sustained frames.
+- **SC-005**: On labeled guitar recordings, harmonic errors (a harmonic or sub-harmonic of the
+  plucked string shown as another string or an octave off, such as E2 read as B3) occur on at
+  most 1% of sustained frames, and none on the low E string.
 - **SC-006**: During 10 minutes of continuous use on the reference device, there are zero audio
   dropouts.
 - **SC-007**: During 30 minutes of continuous use on the reference device, the app does not
   crash, and its memory use at 30 minutes is within 10% of its memory use at 1 minute.
-- **SC-008**: For a steady sustained note, the displayed deviation varies by no more than
-  ±1 cent over 1 second.
+- **SC-008**: For a steady sustained open string, the displayed string stays the same and the
+  displayed deviation varies by no more than ±1 cent over 1 second.
 - **SC-009**: With permission already granted, the tuner is ready to show a reading within
   2 seconds of opening the app.
 - **SC-010**: In a quiet room (background noise ≤ 40 dBA), no reading appears during 60 seconds
   of silence.
 - **SC-011**: A guitarist can tune all six strings of a detuned guitar to within ±3 cents using
   only the app, in under 2 minutes.
+- **SC-012**: On the labeled recordings with a string locked, the locked string is shown on at
+  least 99.5% of the sustained frames of that string, and playing any other string gives a
+  reading on at most 1% of its frames.
 
 ## Assumptions
 
 - **Target user**: a guitarist tuning or checking notes, playing a six-string guitar in standard
-  tuning range, in a reasonably quiet room, holding the phone within about 1 m of the guitar.
+  tuning, in a reasonably quiet room, holding the phone within about 1 m of the guitar.
 - **Reference device and accuracy targets**: success criteria apply to the reference device
   (Redmi 9T) and its built-in microphone. Other devices must work but are not acceptance
   targets for this slice.
 - **Note naming**: sharps only (C#, not Db), scientific pitch notation (middle C = C4).
-- **Out-of-range notes**: notes outside E2–E6, including drop tunings, show no reading.
+- **Recognition window**: 200 cents either side of each open string's target. This is a default
+  chosen so a badly slack or tight string can still be tuned; the nearest strings are 400 cents
+  apart (G3 to B3), so no pitch falls in two windows. Review it if it feels wrong on the device.
+- **Out-of-window notes**: pitches outside every window, including most fretted notes and drop
+  tunings, show no reading.
 - **Labeling**: recordings are labeled on the development computer after retrieval. The label
   format is defined during planning.
 - **Developer-only actions**: measurement mode and recording are reached through actions that
   only a developer would use (for example, a launch command over the debugging connection). The
   exact mechanism is decided during planning.
 - **Dataset**: the developer records the labeled dataset defined in FR-025 with User Story 3.
-  No third-party dataset is required for this slice. Notes above fret 17 (up to E6) are covered
-  by the synthesized tones (SC-003), not by recordings.
-- **Out of scope**: chord detection, ML, model-facing spectrogram features, metronome or any
-  audio playback, alternate tunings, adjustable A4 reference, settings, and persistence of user
-  data.
+  No third-party dataset is required for this slice.
+- **Out of scope**: chromatic (any-note) tuning, fretted notes, chord detection, ML,
+  model-facing spectrogram features, metronome or any audio playback, alternate tunings,
+  adjustable A4 reference, settings, and persistence of user data (including the string lock).
 - **Implementation choices already decided** (recorded here for the plan, not requirements of
   this spec): Kotlin + Jetpack Compose UI, C++ NDK audio and DSP, minimum Android 10 (API 29),
   low-latency exclusive input stream at 48 kHz mono float with shared-mode fallback.
