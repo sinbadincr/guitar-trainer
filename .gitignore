@@ -1,0 +1,30 @@
+# AI tooling (spec-kit's .specify/ and specs/ are tracked)
+.claude/
+.impeccable/
+CLAUDE.md
+CLAUDE.local.md
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Native build
+.cxx/
+.externalNativeBuild/
+compile_commands.json
+.cache/
+
+# Editors and OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# Device measurements and recordings
+*.wav
