@@ -163,10 +163,11 @@ TEST(TunerPipeline, PluckedStringsAreNamedCorrectlyOnEveryReading) {
             }
             EXPECT_EQ(wrong, 0) << "string " << string << " " << cents << " cents";
 
-            // After the attack glide (+20 cents, 80 ms time constant) has died away the reading is
-            // within 2 cents of the truth (stiffness pulls it about 1.7 cents sharp).
+            // After the attack glide (+20 cents, 80 ms time constant) and the 48-hop average that still
+            // holds some of it have died away, the reading is within 2 cents of the truth (stiffness
+            // pulls it about 1.7 cents sharp).
             for (const auto& e : run.events) {
-                if (e.endFrame < 1024 + static_cast<uint64_t>(0.5 * kRate)) continue;
+                if (e.endFrame < 1024 + static_cast<uint64_t>(0.7 * kRate)) continue;
                 if (e.reading.state != kReading) continue;
                 EXPECT_NEAR(e.reading.cents, cents, 2.0) << "string " << string << " " << cents;
             }

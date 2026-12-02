@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 
 #include "gt/dsp/open_strings.h"
@@ -46,12 +47,36 @@ TEST(Stabilizer, FirstRecognisedStringIsPublishedUnsmoothed) {
     EXPECT_EQ(st.reading().onsetFrame, 100u);
 }
 
-TEST(Stabilizer, CentsAreTheMedianOfTheLastFiveHops) {
+TEST(Stabilizer, CentsAreTheAverageOfTheRecentHops) {
     Stabilizer st(48000.0f);
     play(st, 4, 0.0);
-    for (double c : {10.0, 10.0, 10.0, 30.0}) st.update(hear(4, c), true, false, 1, 0, kHop);
-    // History is 0, 10, 10, 10, 30: the median is 10.
-    EXPECT_FLOAT_EQ(st.reading().cents, 10.0f);
+    for (double c : {4.0, 4.0, 4.0, 8.0}) st.update(hear(4, c), true, false, 1, 0, kHop);
+    // History is 0, 4, 4, 4, 8: the average is 4.
+    EXPECT_FLOAT_EQ(st.reading().cents, 4.0f);
+}
+
+TEST(Stabilizer, ScatterAroundASteadyNoteIsSmoothedOut) {
+    Stabilizer st(48000.0f);
+    play(st, 5, 0.0);
+    const double scatter[] = {3.0, -3.0, 2.0, -2.0, 4.0, -4.0, 1.0, -1.0};
+    float lo = 1e9f, hi = -1e9f;
+    for (int i = 0; i < 60; ++i) {
+        st.update(hear(5, scatter[i % 8]), true, false, 1, 0, kHop);
+        if (i >= 20) {
+            lo = std::min(lo, st.reading().cents);
+            hi = std::max(hi, st.reading().cents);
+        }
+    }
+    EXPECT_LT(hi - lo, 1.0f);
+}
+
+TEST(Stabilizer, ARealChangeIsFollowedWithinAFewHops) {
+    Stabilizer st(48000.0f);
+    play(st, 5, 0.0, 30);
+    EXPECT_NEAR(st.reading().cents, 0.0f, 0.5f);
+    // The string is tuned up by 20 cents: three hops later the display has restarted its average.
+    for (int i = 0; i < 4; ++i) st.update(hear(5, 20.0), true, false, 1, 0, kHop);
+    EXPECT_NEAR(st.reading().cents, 20.0f, 1.0f);
 }
 
 TEST(Stabilizer, InTuneIsExactlyThreeCentsWithNoHysteresis) {
@@ -68,7 +93,7 @@ TEST(Stabilizer, InTuneIsExactlyThreeCentsWithNoHysteresis) {
     Stabilizer st2(48000.0f);
     play(st2, 3, 2.0, 5);
     EXPECT_EQ(st2.reading().inTune, 1);
-    for (int i = 0; i < 6; ++i) st2.update(hear(3, 4.0), true, false, 1, 0, kHop);
+    for (int i = 0; i < 60; ++i) st2.update(hear(3, 4.0), true, false, 1, 0, kHop);  // the average catches up
     EXPECT_EQ(st2.reading().inTune, 0);
 }
 

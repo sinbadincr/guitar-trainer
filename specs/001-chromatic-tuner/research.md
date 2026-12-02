@@ -404,3 +404,19 @@ beating of the partials; E4 reuses the G3 numbers (not recorded). The exact stri
 - **What the model does not cover**: strums, sympathetic strings, onsets on a decaying tail, a string
   played with the finger or at another position. Real recordings stay necessary for those.
 
+### R6 as built after the calibrated signals (T079, 2026-12-02)
+
+- **Shown cents**: the average of up to 48 hops (about 0.25 s of steady note), unsmoothed for the first
+  reading after an onset or a string change, restarting from the latest hops when the reading stays more
+  than 8 cents from the average for 3 hops in a row (a peg being turned). It replaces the median of 5.
+  A trimmed mean was tried and was no better than the plain mean.
+- **Effect on the calibrated signals** (95th percentile of the cents error, frames at least 400 ms after
+  the onset and louder than -54 dBFS, 20 random detunes per string): E2 4.0, A2 3.2, D3 6.2, G3 7.4, B3 8.7,
+  E4 4.8 cents, against 6.8, 7.3, 8.8, 8.7, 9.5, 7.3 with the median of 5. Without noise the error is under
+  1.5 cents. A different random draw moved single strings by 2 to 3 cents, so the numbers carry that margin.
+- **Cost**: the average still holds some of the attack glide (+20 cents, 80 ms time constant) at 400 ms, so
+  the noise-free bound in the tests is 2 cents, not 1.
+- **Why it is not enough**: for 250 ms of a tone at 15 dB signal to noise the Cramer-Rao bound is under
+  0.1 cent, so the shown error (3 to 9 cents) comes from the NSDF peak of a 27 ms window, not from the
+  noise itself. A spectral estimate of the steady note is the next step (T082).
+

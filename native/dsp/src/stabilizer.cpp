@@ -103,12 +103,25 @@ void Stabilizer::accept(const StringResult& c, bool resetHistory) {
         historyCount_ = 0;
         historyHead_ = 0;
     }
+    // A real change (the reading stays far from the average) restarts the average from the latest
+    // hops, so the display follows a peg being turned instead of lagging behind it.
+    if (historyCount_ >= 3) {
+        if (std::fabs(c.cents - averageCents()) > kRetuneCents) {
+            if (++retuneCount_ >= kRetuneHops) {
+                retuneCount_ = 0;
+                historyCount_ = 0;
+                historyHead_ = 0;
+            }
+        } else {
+            retuneCount_ = 0;
+        }
+    }
     history_[historyHead_] = c.cents;
     historyHead_ = (historyHead_ + 1) % kHistoryHops;
     if (historyCount_ < kHistoryHops) ++historyCount_;
 
-    // The first reading after an onset or a string change is unsmoothed; later hops use the median.
-    const float cents = historyCount_ == 1 ? c.cents : medianCents();
+    // The first reading after an onset or a string change is unsmoothed; later hops use the average.
+    const float cents = historyCount_ == 1 ? c.cents : averageCents();
 
     reading_.state = kReading;
     reading_.string = c.string;
@@ -133,13 +146,13 @@ void Stabilizer::rest() {
     pendingCount_ = 0;
     historyCount_ = 0;
     historyHead_ = 0;
+    retuneCount_ = 0;
 }
 
-float Stabilizer::medianCents() const {
-    float sorted[kHistoryHops];
-    std::copy(history_, history_ + historyCount_, sorted);
-    std::sort(sorted, sorted + historyCount_);
-    return sorted[historyCount_ / 2];
+float Stabilizer::averageCents() const {
+    double sum = 0.0;
+    for (size_t i = 0; i < historyCount_; ++i) sum += history_[i];
+    return historyCount_ > 0 ? static_cast<float>(sum / static_cast<double>(historyCount_)) : 0.0f;
 }
 
 }  // namespace gt::dsp

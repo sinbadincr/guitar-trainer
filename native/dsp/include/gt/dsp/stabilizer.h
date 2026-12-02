@@ -19,13 +19,21 @@ namespace gt::dsp {
 //    one (frequency ratio m or 1/m, m = 2..5, within 35 cents) is ignored: it is the tail of the
 //    same note, not a new string;
 //  - a string whose window edge is within 15 cents of the reading is not accepted as a switch;
-//  - cents are the median of the last 5 hops.
+//  - cents are the average of the last 48 hops (about 0.25 s of steady note), restarting from the
+//    latest hops when the reading moves more than 8 cents away for 3 hops in a row.
 // After 300 ms without a recognised string the state returns to Resting. A frame that is "waiting"
 // (too short to tell a string from the harmonic of a lower one) neither counts as silence nor
 // changes the reading. The in-tune rule is exactly |cents| <= 3 with no hysteresis (FR-006).
 class Stabilizer {
 public:
-    static constexpr size_t kHistoryHops = 5;
+    // A steady note is shown as the average of up to this many hops. The measured noise floor puts
+    // about 3 cents of scatter on one hop's estimate (research R12 addendum 2), and consecutive hops
+    // share 80 percent of their samples, so a long average is needed to bring the error down.
+    static constexpr size_t kHistoryHops = 48;
+    // A reading that stays this far from the average for kRetuneHops hops in a row is a real change
+    // (a peg being turned, a bend): the average restarts from the latest hops.
+    static constexpr float kRetuneCents = 8.0f;
+    static constexpr int kRetuneHops = 3;
     static constexpr int kSwitchHops = 3;
     static constexpr float kRestSeconds = 0.300f;
     static constexpr double kHarmonicToleranceCents = 35.0;
@@ -53,7 +61,7 @@ private:
     void accept(const StringResult& candidate, bool resetHistory);
     bool harmonicOfCurrent(const StringResult& candidate) const;
     void rest();
-    float medianCents() const;
+    float averageCents() const;
 
     size_t restSamples_;
     PitchReading reading_;
@@ -65,6 +73,7 @@ private:
     float history_[kHistoryHops] = {};
     size_t historyCount_ = 0;
     size_t historyHead_ = 0;
+    int retuneCount_ = 0;
     uint32_t onsetId_ = 0;
     uint64_t onsetFrame_ = 0;
     size_t hopsSinceOnset_ = 0;
