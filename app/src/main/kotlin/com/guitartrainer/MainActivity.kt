@@ -1,111 +1,60 @@
 package com.guitartrainer
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
-import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import com.guitartrainer.nativebridge.NativeTuner
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.guitartrainer.permission.MicPermission
+import com.guitartrainer.tuner.TunerScreen
+import com.guitartrainer.tuner.TunerViewModel
+import com.guitartrainer.ui.GuitarTrainerTheme
 
-private const val TAG = "GtTuner"
-private val NOTE_NAMES = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-
-// Placeholder for the engine checkpoint (T028). T037 replaces it with the real tuner screen:
-// it shows the latest reading as text and logs every change so the engine can be checked
-// from `adb logcat -s GtTuner`.
 class MainActivity : ComponentActivity() {
 
-    private val tuner = NativeTuner()
-    private var line by mutableStateOf("")
-
-    private val permission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) startEngine() else line = "Microphone permission denied"
-        }
+    private val viewModel: TunerViewModel by viewModels()
+    private lateinit var micPermission: MicPermission
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        tuner.create()
+
+        // Registers the permission launcher, so it has to exist before the activity starts.
+        micPermission = MicPermission(this) { viewModel.onAccessChanged(it) }
+
+        // The microphone is open only while the app is in the foreground (FR-010).
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
-                if (hasMicPermission()) startEngine() else permission.launch(Manifest.permission.RECORD_AUDIO)
+                micPermission.refresh()
+                viewModel.onStart(micPermission.access)
             }
 
             override fun onStop(owner: LifecycleOwner) {
-                tuner.stop()
+                viewModel.onStop()
             }
         })
 
-        val version = nativeVersion()
         setContent {
-            LaunchedEffect(Unit) {
-                while (true) {
-                    withFrameNanos { }
-                    if (tuner.readLatest()) report()
+            GuitarTrainerTheme {
+                val lifecycleOwner = LocalLifecycleOwner.current
+                LaunchedEffect(lifecycleOwner) {
+                    lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        viewModel.pollFrames()
+                    }
                 }
+                TunerScreen(
+                    state = viewModel.state,
+                    onRequestPermission = micPermission::request,
+                    onOpenSettings = micPermission::openSettings,
+                    onRetry = viewModel::retry,
+                )
             }
-            Column(
-                Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(version)
-                Text(line)
-            }
-        }
-    }
-
-    override fun onDestroy() {
-        tuner.destroy()
-        super.onDestroy()
-    }
-
-    private fun hasMicPermission() =
-        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-
-    private fun startEngine() {
-        val code = tuner.start()
-        tuner.refreshStatus()
-        val s = tuner.statusInts
-        Log.i(TAG, "start=$code state=${s[0]} path=${s[1]} rate=${s[3]} burst=${s[4]} lastOpenError=${s[6]}")
-        line = if (code == NativeTuner.START_OK) "Listening" else "Cannot open microphone ($code)"
-    }
-
-    private fun report() {
-        val l = tuner.readingLongs
-        val f = tuner.readingFloats
-        line = if (l[1] == 1L) {
-            val midi = l[2].toInt()
-            val note = NOTE_NAMES[midi % 12] + (midi / 12 - 1)
-            "%s %+.1f cents  %.1f Hz".format(note, f[1], f[0])
-        } else {
-            "Resting"
-        }
-        Log.i(TAG, "seq=${l[0]} onset=${l[3]} $line clarity=${"%.3f".format(f[2])}")
-    }
-
-    private external fun nativeVersion(): String
-
-    companion object {
-        init {
-            System.loadLibrary("gtnative")
         }
     }
 }

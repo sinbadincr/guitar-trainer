@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Guitar Trainer</string>
+
+    <!-- Tuner -->
+    <string name="tuner_resting_title">Hãy gảy một dây</string>
+    <string name="tuner_resting_hint">Nốt sẽ hiện ra ngay khi tiếng đàn đủ rõ.</string>
+    <string name="tuner_cents_unit">cent</string>
+    <string name="tuner_flat">Thấp</string>
+    <string name="tuner_sharp">Cao</string>
+    <string name="tuner_in_tune">Đúng tông</string>
+    <string name="tuner_gauge_description">Thước đo tông, thấp ở bên trái, cao ở bên phải</string>
+    <string name="tuner_reading_description">%1$s, %2$s</string>
+    <string name="tuner_deviation_flat">thấp %1$d cent</string>
+    <string name="tuner_deviation_sharp">cao %1$d cent</string>
+    <string name="tuner_deviation_in_tune">đúng tông</string>
+
+    <!-- Microphone permission -->
+    <string name="permission_title">Để máy nghe được tiếng đàn</string>
+    <string name="permission_explanation">Guitar Trainer dùng micro để tìm ra nốt bạn đang chơi. Âm thanh chỉ được phân tích ngay trên điện thoại này và không được gửi đi đâu.</string>
+    <string name="permission_grant">Cho phép dùng micro</string>
+    <string name="permission_denied_title">Micro đang tắt</string>
+    <string name="permission_blocked_explanation">Android sẽ không hỏi lại. Hãy bật micro cho Guitar Trainer trong phần cài đặt ứng dụng, rồi quay lại đây.</string>
+    <string name="permission_open_settings">Mở cài đặt</string>
+
+    <!-- Microphone unavailable -->
+    <string name="mic_unavailable_title">Không dùng được micro</string>
+    <string name="mic_unavailable_explanation">Có thể ứng dụng khác đang ghi âm, hoặc chưa có micro nào được kết nối. Hãy đóng các ứng dụng đang dùng micro rồi thử lại.</string>
+    <string name="mic_unavailable_retry">Thử lại</string>
+</resources>

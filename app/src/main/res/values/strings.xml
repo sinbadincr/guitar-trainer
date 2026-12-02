@@ -1,4 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Guitar Trainer</string>
+
+    <!-- Tuner -->
+    <string name="tuner_reference" translatable="false">A4 = 440 Hz</string>
+    <string name="tuner_resting_title">Play a string</string>
+    <string name="tuner_resting_hint">The note appears as soon as it rings clearly.</string>
+    <string name="tuner_cents_unit">cents</string>
+    <string name="tuner_flat">Flat</string>
+    <string name="tuner_sharp">Sharp</string>
+    <string name="tuner_in_tune">In tune</string>
+    <string name="tuner_gauge_description">Tuning meter, flat to the left, sharp to the right</string>
+    <string name="tuner_reading_description">%1$s, %2$s</string>
+    <string name="tuner_deviation_flat">%1$d cents flat</string>
+    <string name="tuner_deviation_sharp">%1$d cents sharp</string>
+    <string name="tuner_deviation_in_tune">in tune</string>
+
+    <!-- Microphone permission -->
+    <string name="permission_title">Let the tuner hear your guitar</string>
+    <string name="permission_explanation">Guitar Trainer listens through the microphone to find the note you play. The sound is analysed on this phone only. It is not sent anywhere.</string>
+    <string name="permission_grant">Allow microphone</string>
+    <string name="permission_denied_title">The microphone is off</string>
+    <string name="permission_blocked_explanation">Android will not ask again. Turn the microphone on for Guitar Trainer in the app settings, then come back.</string>
+    <string name="permission_open_settings">Open settings</string>
+
+    <!-- Microphone unavailable -->
+    <string name="mic_unavailable_title">Can\'t use the microphone</string>
+    <string name="mic_unavailable_explanation">Another app may be recording, or no microphone is connected. Close other apps that use the microphone, then try again.</string>
+    <string name="mic_unavailable_retry">Try again</string>
 </resources>
