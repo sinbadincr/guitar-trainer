@@ -4,15 +4,15 @@
 #include <cstdint>
 
 #include "gt/dsp/level_gate.h"
-#include "gt/dsp/mpm_pitch.h"
 #include "gt/dsp/onset_detector.h"
 #include "gt/dsp/pitch_reading.h"
 #include "gt/dsp/spectral_frame.h"
 #include "gt/dsp/stabilizer.h"
+#include "gt/dsp/string_detector.h"
 
 namespace gt::dsp {
 
-// gate -> onset -> progressive post-onset MPM -> range check -> note mapper -> stabilizer.
+// gate -> onset -> progressive post-onset string detection (research R14) -> stabilizer.
 // Android-free: the engine feeds it hops, the host tests and gt_eval feed it synthesized or
 // recorded audio (constitution Principle VI).
 //
@@ -29,16 +29,16 @@ public:
 
     const PitchReading& reading() const { return reading_; }
 
-    // Lowest/highest accepted frequency: E2 / E6 with a +-50 cent margin.
-    float minFrequencyHz() const { return minHz_; }
-    float maxFrequencyHz() const { return maxHz_; }
+    // 0 = automatic, 1..6 = look at only that string (FR-029). Takes effect on the next hop and
+    // returns the state machine to Detecting. Values outside 0..6 mean automatic.
+    void setLockedString(int string);
+    int lockedString() const { return lockedString_; }
 
 private:
-    float minHz_;
-    float maxHz_;
     LevelGate gate_;
     OnsetDetector onset_;
-    MpmPitch mpm_;
+    StringDetector detector_;
+    int lockedString_ = 0;
     Stabilizer stabilizer_;
     PitchReading reading_;
 

@@ -9,11 +9,19 @@ namespace gt::engine {
 
 AnalysisWorker::AnalysisWorker(SampleRing& samples, TimingRing& timing, sem_t& hopAvailable,
                                gt::common::Seqlock<gt::dsp::PitchReading>& published,
-                               float sampleRate)
+                               const std::atomic<int>& lockedString, float sampleRate
+#if defined(GT_ENABLE_RECORDING)
+                               , const std::atomic<Recorder*>& recorder
+#endif
+                               )
     : samples_(samples),
       timing_(timing),
       hopAvailable_(hopAvailable),
       published_(published),
+      lockedString_(lockedString),
+#if defined(GT_ENABLE_RECORDING)
+      recorder_(recorder),
+#endif
       pipeline_(sampleRate) {}
 
 AnalysisWorker::~AnalysisWorker() { stop(); }
@@ -60,6 +68,18 @@ void AnalysisWorker::run() {
 
         while (!stopRequested_ && samples_.readAvailable() >= kHop) {
             samples_.read(hop, kHop);
+#if defined(GT_ENABLE_RECORDING)
+            if (Recorder* r = recorder_.load(std::memory_order_acquire)) r->append(hop, kHop);
+#endif
+
+            // The lock is applied between hops; a change resets the pipeline to Resting, which
+            // the UI must see.
+            const int lock = lockedString_.load(std::memory_order_relaxed);
+            if (lock != pipeline_.lockedString()) {
+                pipeline_.setLockedString(lock);
+                published_.store(pipeline_.reading());
+            }
+
             if (pipeline_.processHop(hop, frame)) {
                 published_.store(pipeline_.reading());
             }

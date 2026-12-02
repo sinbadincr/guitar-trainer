@@ -15,6 +15,11 @@ internal object NativeBridge {
     @JvmStatic external fun destroy(handle: Long)
     @JvmStatic external fun readLatest(handle: Long, out: LongArray, outF: FloatArray): Boolean
     @JvmStatic external fun status(handle: Long, out: IntArray)
+    @JvmStatic external fun setLockedString(handle: Long, string: Int)
+
+    // Debug builds only: the native symbols exist only when recording is compiled in (FR-020).
+    @JvmStatic external fun startRecording(handle: Long, path: String): Int
+    @JvmStatic external fun stopRecording(handle: Long): Int
 }
 
 /**
@@ -24,13 +29,13 @@ internal object NativeBridge {
 class NativeTuner {
     private var handle = 0L
 
-    // readLatest layout: seq, state, midiNote, onsetId, onsetCaptureNs, onsetDeliverNs, resultNs, reserved
+    // readLatest layout: seq, state, midiNote, onsetId, onsetCaptureNs, onsetDeliverNs, resultNs, string
     val readingLongs = LongArray(READING_LONGS)
 
     // readLatest layout: frequencyHz, cents, clarity, reserved
     val readingFloats = FloatArray(READING_FLOATS)
 
-    // status layout: state, inputPath, xruns, sampleRate, burstFrames, ringOverflows, lastOpenError, reserved
+    // status layout: state, inputPath, xruns, sampleRate, burstFrames, ringOverflows, lastOpenError, lockedString
     val statusInts = IntArray(STATUS_INTS)
 
     val isCreated: Boolean get() = handle != 0L
@@ -63,6 +68,17 @@ class NativeTuner {
     fun readLatest(): Boolean =
         handle != 0L && NativeBridge.readLatest(handle, readingLongs, readingFloats)
 
+    /** 0 = automatic, 1..6 = look only at that string (6 is the low E). Takes effect on the next hop. */
+    fun setLockedString(string: Int) {
+        if (handle != 0L) NativeBridge.setLockedString(handle, string)
+    }
+
+    /** Debug builds only. Returns 0 on success. */
+    fun startRecording(path: String): Int = if (handle != 0L) NativeBridge.startRecording(handle, path) else 1
+
+    /** Debug builds only. Writes the WAV; returns 0 on success. */
+    fun stopRecording(): Int = if (handle != 0L) NativeBridge.stopRecording(handle) else 1
+
     /** Fills [statusInts]. */
     fun refreshStatus() {
         if (handle != 0L) NativeBridge.status(handle, statusInts)
@@ -79,6 +95,8 @@ class NativeTuner {
         const val ENGINE_RUNNING = 1
         const val ENGINE_UNAVAILABLE = 2
 
+        const val LONG_STRING = 7
+        const val INT_LOCKED_STRING = 7
         const val READING_LONGS = 8
         const val READING_FLOATS = 4
         const val STATUS_INTS = 8

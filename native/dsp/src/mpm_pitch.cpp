@@ -32,11 +32,9 @@ MpmPitch::MpmPitch(float sampleRate)
       autocorr_(SpectralFrame::kFftSize),
       nsdf_(SpectralFrame::kFftSize) {}
 
-MpmResult MpmPitch::detect(const float* samples, size_t count) {
-    MpmResult result;
+bool MpmPitch::computeNsdf(const float* samples, size_t count, size_t maxLag) {
     const size_t n = std::min(count, SpectralFrame::kWindowSize);
-    const size_t maxLag = n / 2;  // two periods must fit in the frame
-    if (maxLag <= minLag_ + 2) return result;
+    maxLag = std::min(maxLag, n / 2);
 
     frame_.load(samples, n);
     frame_.autocorrelation(autocorr_.data(), maxLag);
@@ -44,7 +42,7 @@ MpmResult MpmPitch::detect(const float* samples, size_t count) {
     // m(tau) = sum over j < n - tau of x[j]^2 + x[j + tau]^2, updated recursively.
     double m = 0.0;
     for (size_t j = 0; j < n; ++j) m += 2.0 * static_cast<double>(samples[j]) * samples[j];
-    if (m < 1e-9) return result;
+    if (m < 1e-9) return false;
 
     nsdf_[0] = 1.0f;
     for (size_t tau = 1; tau <= maxLag; ++tau) {
@@ -53,6 +51,15 @@ MpmResult MpmPitch::detect(const float* samples, size_t count) {
         m -= a * a + b * b;
         nsdf_[tau] = m > 1e-12 ? static_cast<float>(2.0 * autocorr_[tau] / m) : 0.0f;
     }
+    return true;
+}
+
+MpmResult MpmPitch::detect(const float* samples, size_t count) {
+    MpmResult result;
+    const size_t n = std::min(count, SpectralFrame::kWindowSize);
+    const size_t maxLag = n / 2;  // two periods must fit in the frame
+    if (maxLag <= minLag_ + 2) return result;
+    if (!computeNsdf(samples, n, maxLag)) return result;
 
     // Skip the first lobe around lag 0, then take the highest point of every positive lobe.
     size_t tau = 1;

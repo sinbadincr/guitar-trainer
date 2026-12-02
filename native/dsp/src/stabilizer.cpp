@@ -4,52 +4,66 @@
 #include <cmath>
 
 #include "gt/dsp/note_mapper.h"
+#include "gt/dsp/open_strings.h"
 
 namespace gt::dsp {
 
 Stabilizer::Stabilizer(float sampleRate)
     : restSamples_(static_cast<size_t>(std::ceil(kRestSeconds * sampleRate))) {}
 
-bool Stabilizer::update(const PitchCandidate& c, bool gateOpen, bool onset, uint32_t onsetId,
+void Stabilizer::reset() {
+    const uint64_t seq = reading_.seq;
+    reading_ = PitchReading{};
+    reading_.seq = seq;
+    rest();
+}
+
+bool Stabilizer::update(const StringResult& c, bool gateOpen, bool onset, uint32_t onsetId,
                         uint64_t onsetFrame, size_t hopSamples) {
     if (onset) {
         active_ = true;
         awaitingFirst_ = true;
         belowSamples_ = 0;
-        pendingNote_ = -1;
+        pendingString_ = 0;
         pendingCount_ = 0;
         onsetId_ = onsetId;
         onsetFrame_ = onsetFrame;
+        hopsSinceOnset_ = 0;
+    } else {
+        ++hopsSinceOnset_;
     }
     if (!active_) return false;
 
-    const bool inputOk = c.valid && gateOpen;
-    const bool confident = inputOk && c.clarity >= kShowClarity;
-    const bool keepable = inputOk && c.clarity >= kKeepClarity;
+    const bool recognised = gateOpen && c.valid;
 
-    if (confident) {
+    if (recognised) {
         belowSamples_ = 0;
-        const NoteInfo note = mapFrequency(c.frequencyHz);
 
         if (awaitingFirst_ || reading_.state != kReading) {
             awaitingFirst_ = false;
             accept(c, /*resetHistory=*/true);
             return true;
         }
-        if (note.midiNote == reading_.midiNote) {
-            pendingNote_ = -1;
+        if (c.string == reading_.string) {
+            pendingString_ = 0;
             pendingCount_ = 0;
             accept(c, /*resetHistory=*/false);
             return true;
         }
-        if (note.midiNote == pendingNote_) {
+
+        // A different string: ignore the tail of the same note (a harmonic of the string being
+        // shown), and do not switch on the very edge of a window.
+        if ((hopsSinceOnset_ > kAttackHops && harmonicOfCurrent(c)) || std::fabs(c.cents) > kRecognitionWindowCents - kEdgeHysteresisCents) {
+            return false;
+        }
+        if (c.string == pendingString_) {
             ++pendingCount_;
         } else {
-            pendingNote_ = note.midiNote;
+            pendingString_ = c.string;
             pendingCount_ = 1;
         }
-        if (pendingCount_ >= 2) {
-            pendingNote_ = -1;
+        if (pendingCount_ >= kSwitchHops) {
+            pendingString_ = 0;
             pendingCount_ = 0;
             accept(c, /*resetHistory=*/true);
             return true;
@@ -57,10 +71,8 @@ bool Stabilizer::update(const PitchCandidate& c, bool gateOpen, bool onset, uint
         return false;
     }
 
-    if (keepable) {
-        belowSamples_ = 0;
-        return false;
-    }
+    // Too short a frame to tell: keep whatever is shown, and do not count it as silence.
+    if (gateOpen && c.waiting) return false;
 
     belowSamples_ += hopSamples;
     if (belowSamples_ >= restSamples_) {
@@ -71,24 +83,39 @@ bool Stabilizer::update(const PitchCandidate& c, bool gateOpen, bool onset, uint
     return false;
 }
 
-void Stabilizer::accept(const PitchCandidate& c, bool resetHistory) {
-    const NoteInfo note = mapFrequency(c.frequencyHz);
+// Is the candidate a harmonic or sub-harmonic of the string being shown?
+bool Stabilizer::harmonicOfCurrent(const StringResult& c) const {
+    const OpenString* shown = openStringByNumber(reading_.string);
+    if (shown == nullptr) return false;
+    for (int m = 2; m <= 5; ++m) {
+        for (int direction = 0; direction < 2; ++direction) {
+            const double expected = direction == 0 ? reading_.frequencyHz * m : reading_.frequencyHz / m;
+            const double cents = std::fabs(1200.0 * std::log2(c.frequencyHz / expected));
+            if (cents <= kHarmonicToleranceCents) return true;
+        }
+    }
+    return false;
+}
+
+void Stabilizer::accept(const StringResult& c, bool resetHistory) {
+    const OpenString& string = *openStringByNumber(c.string);
     if (resetHistory) {
         historyCount_ = 0;
         historyHead_ = 0;
     }
-    history_[historyHead_] = note.cents;
+    history_[historyHead_] = c.cents;
     historyHead_ = (historyHead_ + 1) % kHistoryHops;
     if (historyCount_ < kHistoryHops) ++historyCount_;
 
-    // First reading after an onset or a note change is unsmoothed; later hops use the median.
-    const float cents = historyCount_ == 1 ? note.cents : medianCents();
+    // The first reading after an onset or a string change is unsmoothed; later hops use the median.
+    const float cents = historyCount_ == 1 ? c.cents : medianCents();
 
     reading_.state = kReading;
-    reading_.frequencyHz = c.frequencyHz;
+    reading_.string = c.string;
+    reading_.frequencyHz = static_cast<float>(c.frequencyHz);
     reading_.clarity = c.clarity;
-    reading_.midiNote = note.midiNote;
-    reading_.octave = note.octave;
+    reading_.midiNote = string.midiNote;
+    reading_.octave = string.octave;
     reading_.cents = cents;
     reading_.inTune = std::fabs(cents) <= kInTuneCents + 1e-6 ? 1 : 0;
     reading_.onsetId = onsetId_;
@@ -102,7 +129,7 @@ void Stabilizer::rest() {
     active_ = false;
     awaitingFirst_ = false;
     belowSamples_ = 0;
-    pendingNote_ = -1;
+    pendingString_ = 0;
     pendingCount_ = 0;
     historyCount_ = 0;
     historyHead_ = 0;

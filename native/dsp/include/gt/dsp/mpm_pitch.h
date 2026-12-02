@@ -26,6 +26,12 @@ public:
     // `count` <= SpectralFrame::kWindowSize samples.
     MpmResult detect(const float* samples, size_t count);
 
+    // Loads the samples into the shared frame and computes the NSDF for lags 0..maxLag
+    // (maxLag <= count/2). Returns false when the frame is silent. The string detector (R14) reads
+    // the NSDF and the frame's spectrum from here.
+    bool computeNsdf(const float* samples, size_t count, size_t maxLag);
+    const std::vector<float>& nsdf() const { return nsdf_; }
+
     SpectralFrame& frame() { return frame_; }
 
 private:

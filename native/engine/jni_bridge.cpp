@@ -6,7 +6,6 @@
 #include <jni.h>
 
 #include "audio_engine.h"
-#include "gt/dsp/version.h"
 
 using gt::engine::AudioEngine;
 
@@ -19,12 +18,6 @@ constexpr jsize kReadingFloats = 4;
 constexpr jsize kStatusInts = 8;
 
 }  // namespace
-
-// Placeholder screen only (T010); removed with the placeholder in T037.
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_guitartrainer_MainActivity_nativeVersion(JNIEnv* env, jobject /* this */) {
-    return env->NewStringUTF(gt::dsp::version());
-}
 
 extern "C" JNIEXPORT jlong JNICALL
 Java_com_guitartrainer_nativebridge_NativeBridge_create(JNIEnv*, jclass) {
@@ -62,7 +55,7 @@ Java_com_guitartrainer_nativebridge_NativeBridge_readLatest(JNIEnv* env, jclass,
 
     // Latency stamps (indices 4..6) are filled by the measurement task (T040).
     const jlong longs[kReadingLongs] = {
-        static_cast<jlong>(r.seq), r.state, r.midiNote, static_cast<jlong>(r.onsetId), 0, 0, 0, 0};
+        static_cast<jlong>(r.seq), r.state, r.midiNote, static_cast<jlong>(r.onsetId), 0, 0, 0, r.string};
     const jfloat floats[kReadingFloats] = {r.frequencyHz, r.cents, r.clarity, 0.0f};
     env->SetLongArrayRegion(out, 0, kReadingLongs, longs);
     env->SetFloatArrayRegion(outF, 0, kReadingFloats, floats);
@@ -71,7 +64,7 @@ Java_com_guitartrainer_nativebridge_NativeBridge_readLatest(JNIEnv* env, jclass,
 
 // out: [0] state (0 stopped, 1 running, 2 unavailable), [1] input path (0 none, 1 exclusive,
 // 2 shared), [2] xruns, [3] sample rate, [4] burst frames, [5] samples dropped because the
-// analysis thread fell behind, [6] last failed open (oboe::Result), [7] reserved.
+// analysis thread fell behind, [6] last failed open (oboe::Result), [7] locked string (0 = automatic).
 extern "C" JNIEXPORT void JNICALL
 Java_com_guitartrainer_nativebridge_NativeBridge_status(JNIEnv* env, jclass, jlong handle,
                                                         jintArray out) {
@@ -84,6 +77,31 @@ Java_com_guitartrainer_nativebridge_NativeBridge_status(JNIEnv* env, jclass, jlo
                                     s.input.burstFrames,
                                     s.input.ringOverflows,
                                     s.input.lastOpenError,
-                                    0};
+                                    s.lockedString};
     env->SetIntArrayRegion(out, 0, kStatusInts, ints);
 }
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_guitartrainer_nativebridge_NativeBridge_setLockedString(JNIEnv*, jclass, jlong handle,
+                                                                 jint string) {
+    if (handle != 0) engineFrom(handle)->setLockedString(string);
+}
+
+#if defined(GT_ENABLE_RECORDING)
+// Debug builds only (contracts/jni-bridge.md). Returns 0 on success, 1 when not running or not
+// recording, 2 when the file could not be written.
+extern "C" JNIEXPORT jint JNICALL
+Java_com_guitartrainer_nativebridge_NativeBridge_startRecording(JNIEnv* env, jclass, jlong handle,
+                                                                jstring path) {
+    if (handle == 0 || path == nullptr) return 1;
+    const char* chars = env->GetStringUTFChars(path, nullptr);
+    const int result = engineFrom(handle)->startRecording(chars);
+    env->ReleaseStringUTFChars(path, chars);
+    return result;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_guitartrainer_nativebridge_NativeBridge_stopRecording(JNIEnv*, jclass, jlong handle) {
+    return handle == 0 ? 1 : engineFrom(handle)->stopRecording();
+}
+#endif

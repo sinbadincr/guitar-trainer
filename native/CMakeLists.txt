@@ -30,8 +30,10 @@ endif()
 add_library(gt_dsp STATIC
   dsp/src/mpm_pitch.cpp
   dsp/src/note_mapper.cpp
+  dsp/src/open_strings.cpp
   dsp/src/spectral_frame.cpp
   dsp/src/stabilizer.cpp
+  dsp/src/string_detector.cpp
   dsp/src/tuner_pipeline.cpp
   dsp/src/version.cpp
 )
@@ -54,6 +56,9 @@ if(ANDROID)
   target_link_libraries(gt_engine PUBLIC gt_dsp oboe::oboe log)
   target_compile_definitions(gt_engine PUBLIC
     $<$<BOOL:${GT_ENABLE_RECORDING}>:GT_ENABLE_RECORDING=1>)
+  if(GT_ENABLE_RECORDING)
+    target_sources(gt_engine PRIVATE engine/recorder.cpp)
+  endif()
   gt_enable_warnings(gt_engine)
 endif()
 

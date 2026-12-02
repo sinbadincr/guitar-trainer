@@ -22,15 +22,22 @@ size_t attackStart(const float* hop, size_t count, bool fromSilence) {
     return 0;
 }
 
-constexpr float kE2Hz = 82.4069f;
-constexpr float kE6Hz = 1318.51f;
 }  // namespace
 
-TunerPipeline::TunerPipeline(float sampleRate)
-    : minHz_(kE2Hz * std::pow(2.0f, -50.0f / 1200.0f)),
-      maxHz_(kE6Hz * std::pow(2.0f, 50.0f / 1200.0f)),
-      mpm_(sampleRate),
-      stabilizer_(sampleRate) {}
+TunerPipeline::TunerPipeline(float sampleRate) : detector_(sampleRate), stabilizer_(sampleRate) {}
+
+void TunerPipeline::setLockedString(int string) {
+    const int next = (string >= 1 && string <= 6) ? string : 0;
+    if (next == lockedString_) return;
+    lockedString_ = next;
+    stabilizer_.reset();
+    // The state machine is back at Resting: publish that on the next change.
+    if (reading_.state != kResting) {
+        const uint64_t seq = reading_.seq + 1;
+        reading_ = stabilizer_.reading();
+        reading_.seq = seq;
+    }
+}
 
 bool TunerPipeline::processHop(const float* hop, uint64_t frameIndex) {
     // Slide the analysis window by one hop.
@@ -56,15 +63,10 @@ bool TunerPipeline::processHop(const float* hop, uint64_t frameIndex) {
     // Detection runs on the post-onset samples only, so the attack of a new note is never
     // mixed with the decay of the previous one. The span grows by one hop at a time until it
     // fills the analysis window.
-    PitchCandidate candidate;
+    StringResult candidate;
     if ((open && stabilizer_.active()) || onset) {
         const size_t span = std::min(samplesSinceOnset_, kWindow);
-        const MpmResult r = mpm_.detect(window_ + kWindow - span, span);
-        if (r.valid && r.frequencyHz >= minHz_ && r.frequencyHz <= maxHz_) {
-            candidate.valid = true;
-            candidate.frequencyHz = r.frequencyHz;
-            candidate.clarity = r.clarity;
-        }
+        candidate = detector_.detect(window_ + kWindow - span, span, lockedString_);
     }
 
     const bool changed = stabilizer_.update(candidate, open, onset, onset_.onsetId(), onsetFrame,

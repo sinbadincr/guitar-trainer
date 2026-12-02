@@ -1,5 +1,7 @@
 #include "audio_engine.h"
 
+#include <algorithm>
+
 #include <oboe/Oboe.h>
 
 namespace gt::engine {
@@ -30,6 +32,7 @@ int AudioEngine::start(bool measure) {
     }
     published_.store(gt::dsp::PitchReading{});
     lastReadSeq_ = 0;
+    lockedString_.store(0, std::memory_order_relaxed);
 
     input_ = std::make_unique<AudioInput>(samples_, timing_, hopAvailable_,
                                           gt::dsp::TunerPipeline::kHopSamples);
@@ -42,8 +45,12 @@ int AudioEngine::start(bool measure) {
 
     const int rate = input_->info().sampleRate;
     worker_ = std::make_unique<AnalysisWorker>(
-        samples_, timing_, hopAvailable_, published_,
-        rate > 0 ? static_cast<float>(rate) : kExpectedSampleRate);
+        samples_, timing_, hopAvailable_, published_, lockedString_,
+        rate > 0 ? static_cast<float>(rate) : kExpectedSampleRate
+#if defined(GT_ENABLE_RECORDING)
+        , recorder_
+#endif
+    );
     worker_->start();
     running_ = true;
     return kStartOk;
@@ -57,6 +64,11 @@ void AudioEngine::stop() {
     worker_.reset();
     input_.reset();
     running_ = false;
+    lockedString_.store(0, std::memory_order_relaxed);  // the lock ends with the foreground (FR-030)
+}
+
+void AudioEngine::setLockedString(int string) {
+    lockedString_.store((string >= 1 && string <= 6) ? string : 0, std::memory_order_relaxed);
 }
 
 bool AudioEngine::readLatest(gt::dsp::PitchReading& out) {
@@ -68,6 +80,7 @@ bool AudioEngine::readLatest(gt::dsp::PitchReading& out) {
 
 EngineStatus AudioEngine::status() {
     EngineStatus s;
+    s.lockedString = lockedString_.load(std::memory_order_relaxed);
     if (!running_ || !input_) {
         s.state = kEngineStopped;
         return s;
@@ -78,3 +91,27 @@ EngineStatus AudioEngine::status() {
 }
 
 }  // namespace gt::engine
+
+#if defined(GT_ENABLE_RECORDING)
+namespace gt::engine {
+
+int AudioEngine::startRecording(const std::string& path) {
+    if (!running_) return 1;
+    if (!recorderStorage_) {
+        const uint32_t rate = static_cast<uint32_t>(std::max(input_->info().sampleRate, 1));
+        recorderStorage_ = std::make_unique<Recorder>(static_cast<size_t>(rate) * 180, rate);  // 3 minutes
+    }
+    recordingPath_ = path;
+    recorderStorage_->start();
+    recorder_.store(recorderStorage_.get(), std::memory_order_release);
+    return 0;
+}
+
+int AudioEngine::stopRecording() {
+    if (!recorderStorage_ || !recorderStorage_->active()) return 1;
+    recorderStorage_->stop();
+    return recorderStorage_->save(recordingPath_) ? 0 : 2;
+}
+
+}  // namespace gt::engine
+#endif

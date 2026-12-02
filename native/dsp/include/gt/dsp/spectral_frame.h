@@ -13,7 +13,7 @@ namespace gt::dsp {
 // All buffers are allocated in the constructor. Not thread safe; one owner thread.
 class SpectralFrame {
 public:
-    static constexpr size_t kWindowSize = 1200;  // 25 ms at 48 kHz
+    static constexpr size_t kWindowSize = 1320;  // 27.5 ms at 48 kHz: two periods of E2 at -200 cents (R14)
     static constexpr size_t kFftSize = 2048;     // zero padded
 
     SpectralFrame();
@@ -32,6 +32,12 @@ public:
     // bins 1 .. kFftSize/2 - 1.
     const float* spectrum() const { return spectrum_; }
 
+    // Spectrum of the loaded samples under a Hann window, same layout as `spectrum()`. The plain
+    // spectrum leaks a strong partial into its neighbours (rectangular window), which hides weak
+    // partials; consumers that compare partial levels use this one. Computed on demand.
+    void computeWindowedSpectrum();
+    const float* windowedSpectrum() const { return windowedSpectrum_; }
+
     // Linear autocorrelation r[0..maxLag] of the loaded samples. Exact while
     // maxLag <= kFftSize - length() (no circular wrap).
     void autocorrelation(float* out, size_t maxLag);
@@ -42,6 +48,8 @@ private:
     float* spectrum_;  // kFftSize floats, aligned
     float* power_;     // kFftSize floats, aligned: power spectrum for autocorrelation
     float* inverse_;   // kFftSize floats, aligned: inverse FFT output
+    float* windowed_;  // kFftSize floats, aligned: Hann-windowed copy of the samples
+    float* windowedSpectrum_;  // kFftSize floats, aligned
     float* work_;      // kFftSize floats, aligned
     size_t length_ = 0;
 };
