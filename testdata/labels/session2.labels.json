@@ -1,0 +1,232 @@
+{
+  "format": "gt-labels/1",
+  "recording": "session2.wav",
+  "guitar": "own guitar, built-in microphone of the Redmi 9T",
+  "notes": "Labelled by protocol order (E2, A2, D3, G3, B3, E4, six plucks each, planned 2 in tune, 2 flat, 2 sharp) and aligned to detected onsets; the user confirmed the order but the real detune is unknown (measured offsets were up to about 90 cents). Partial: the recording stopped at 120 s, so E4 has no usable plucks, and two E2 plucks produced no reading. Not a complete FR-025 dataset.",
+  "segments": [
+    {
+      "note": "E2",
+      "string": 6,
+      "fret": 0,
+      "start_sec": 10.67,
+      "sustain_start_sec": 10.82,
+      "sustain_end_sec": 12.17
+    },
+    {
+      "note": "E2",
+      "string": 6,
+      "fret": 0,
+      "start_sec": 18.3,
+      "sustain_start_sec": 18.45,
+      "sustain_end_sec": 19.8
+    },
+    {
+      "note": "E2",
+      "string": 6,
+      "fret": 0,
+      "start_sec": 27.33,
+      "sustain_start_sec": 27.48,
+      "sustain_end_sec": 28.61
+    },
+    {
+      "note": "E2",
+      "string": 6,
+      "fret": 0,
+      "start_sec": 28.66,
+      "sustain_start_sec": 28.81,
+      "sustain_end_sec": 30.16
+    },
+    {
+      "note": "A2",
+      "string": 5,
+      "fret": 0,
+      "start_sec": 36.78,
+      "sustain_start_sec": 36.93,
+      "sustain_end_sec": 38.28
+    },
+    {
+      "note": "A2",
+      "string": 5,
+      "fret": 0,
+      "start_sec": 42.93,
+      "sustain_start_sec": 43.08,
+      "sustain_end_sec": 44.43
+    },
+    {
+      "note": "A2",
+      "string": 5,
+      "fret": 0,
+      "start_sec": 46.3,
+      "sustain_start_sec": 46.45,
+      "sustain_end_sec": 47.8
+    },
+    {
+      "note": "A2",
+      "string": 5,
+      "fret": 0,
+      "start_sec": 47.86,
+      "sustain_start_sec": 48.01,
+      "sustain_end_sec": 49.36
+    },
+    {
+      "note": "A2",
+      "string": 5,
+      "fret": 0,
+      "start_sec": 51.87,
+      "sustain_start_sec": 52.02,
+      "sustain_end_sec": 53.37
+    },
+    {
+      "note": "A2",
+      "string": 5,
+      "fret": 0,
+      "start_sec": 54.33,
+      "sustain_start_sec": 54.48,
+      "sustain_end_sec": 55.67
+    },
+    {
+      "note": "D3",
+      "string": 4,
+      "fret": 0,
+      "start_sec": 61.55,
+      "sustain_start_sec": 61.7,
+      "sustain_end_sec": 63.05
+    },
+    {
+      "note": "D3",
+      "string": 4,
+      "fret": 0,
+      "start_sec": 63.4,
+      "sustain_start_sec": 63.55,
+      "sustain_end_sec": 64.9
+    },
+    {
+      "note": "D3",
+      "string": 4,
+      "fret": 0,
+      "start_sec": 68.27,
+      "sustain_start_sec": 68.42,
+      "sustain_end_sec": 69.77
+    },
+    {
+      "note": "D3",
+      "string": 4,
+      "fret": 0,
+      "start_sec": 69.83,
+      "sustain_start_sec": 69.98,
+      "sustain_end_sec": 71.33
+    },
+    {
+      "note": "D3",
+      "string": 4,
+      "fret": 0,
+      "start_sec": 75.04,
+      "sustain_start_sec": 75.19,
+      "sustain_end_sec": 76.54
+    },
+    {
+      "note": "D3",
+      "string": 4,
+      "fret": 0,
+      "start_sec": 76.78,
+      "sustain_start_sec": 76.93,
+      "sustain_end_sec": 78.28
+    },
+    {
+      "note": "G3",
+      "string": 3,
+      "fret": 0,
+      "start_sec": 80.79,
+      "sustain_start_sec": 80.94,
+      "sustain_end_sec": 82.29
+    },
+    {
+      "note": "G3",
+      "string": 3,
+      "fret": 0,
+      "start_sec": 83.85,
+      "sustain_start_sec": 84.0,
+      "sustain_end_sec": 85.35
+    },
+    {
+      "note": "G3",
+      "string": 3,
+      "fret": 0,
+      "start_sec": 88.63,
+      "sustain_start_sec": 88.78,
+      "sustain_end_sec": 90.08
+    },
+    {
+      "note": "G3",
+      "string": 3,
+      "fret": 0,
+      "start_sec": 90.13,
+      "sustain_start_sec": 90.28,
+      "sustain_end_sec": 91.63
+    },
+    {
+      "note": "G3",
+      "string": 3,
+      "fret": 0,
+      "start_sec": 94.21,
+      "sustain_start_sec": 94.36,
+      "sustain_end_sec": 95.21
+    },
+    {
+      "note": "G3",
+      "string": 3,
+      "fret": 0,
+      "start_sec": 95.82,
+      "sustain_start_sec": 95.97,
+      "sustain_end_sec": 97.32
+    },
+    {
+      "note": "B3",
+      "string": 2,
+      "fret": 0,
+      "start_sec": 101.47,
+      "sustain_start_sec": 101.62,
+      "sustain_end_sec": 102.97
+    },
+    {
+      "note": "B3",
+      "string": 2,
+      "fret": 0,
+      "start_sec": 103.43,
+      "sustain_start_sec": 103.58,
+      "sustain_end_sec": 104.93
+    },
+    {
+      "note": "B3",
+      "string": 2,
+      "fret": 0,
+      "start_sec": 108.1,
+      "sustain_start_sec": 108.25,
+      "sustain_end_sec": 109.57
+    },
+    {
+      "note": "B3",
+      "string": 2,
+      "fret": 0,
+      "start_sec": 109.62,
+      "sustain_start_sec": 109.77,
+      "sustain_end_sec": 110.23
+    },
+    {
+      "note": "B3",
+      "string": 2,
+      "fret": 0,
+      "start_sec": 110.28,
+      "sustain_start_sec": 110.43,
+      "sustain_end_sec": 111.78
+    },
+    {
+      "note": "B3",
+      "string": 2,
+      "fret": 0,
+      "start_sec": 112.6,
+      "sustain_start_sec": 112.75,
+      "sustain_end_sec": 114.03
+    }
+  ]
+}
