@@ -1,0 +1,33 @@
+# Pinned toolchain versions (constitution: pinned toolchain; research R11).
+# Chosen 2026-12-02 from sdkmanager and Maven metadata; stable releases only.
+
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+composeBom = "2026.11.01"
+activity = "1.13.0"
+lifecycle = "2.11.1"
+oboe = "1.11.2"
+
+# SDK packages installed with sdkmanager (docs/dev-setup.md 5.2)
+compileSdk = "37.2"
+targetSdk = "36"
+minSdk = "29"
+buildTools = "36.0.0"
+ndk = "29.0.14206865"
+cmake = "4.1.2"
+
+[libraries]
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+oboe = { module = "com.google.oboe:oboe", version.ref = "oboe" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

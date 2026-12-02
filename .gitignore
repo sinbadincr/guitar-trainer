@@ -28,3 +28,7 @@ compile_commands.json
 
 # Device measurements and recordings
 *.wav
+
+# Local build output and recordings
+out/
+testdata/recordings/

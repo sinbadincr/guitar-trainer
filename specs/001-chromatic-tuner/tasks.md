@@ -28,16 +28,16 @@ on its own after the Foundational phase.
 
 **Purpose**: Toolchain, build skeleton, and a first app running on the reference device.
 
-- [ ] T001 Install the SDK packages in the VM with `sdkmanager` per docs/dev-setup.md section 5.2 (platform-tools, latest stable platform, matching build-tools, latest NDK LTS, latest `cmake;<ver>` ≥ 3.28), and note the exact versions chosen for T002 (research R11)
-- [ ] T002 Create the Gradle build: wrapper (gradlew, gradle/wrapper/), settings.gradle.kts, root build.gradle.kts, gradle.properties, and gradle/libs.versions.toml pinning AGP, Kotlin, Compose BOM, AndroidX Activity/Lifecycle, Oboe prefab AAR, and the versions from T001
-- [ ] T003 Configure app/build.gradle.kts: applicationId `com.guitartrainer`, minSdk 29, compileSdk/targetSdk from T001, pinned `ndkVersion` and `externalNativeBuild.cmake.version`, ABIs arm64-v8a and armeabi-v7a, Compose enabled, prefab enabled for Oboe, build types `debug` (applicationIdSuffix `.debug`, `GT_ENABLE_RECORDING=ON`) and `release` (debug signing for development, `GT_ENABLE_RECORDING=OFF`)
-- [ ] T004 Write app/src/main/AndroidManifest.xml: `RECORD_AUDIO` only, `INTERNET` removed with `tools:node="remove"`, `<profileable android:shell="true"/>`, single `MainActivity` (research R13, constitution Principle I)
-- [ ] T005 [P] Create native/CMakeLists.txt: C++20, `-Wall -Wextra -Werror` for project targets, libraries `gt_common` (header-only), `gt_dsp`, Android-only `gt_engine`, option `GT_BUILD_TESTS`, option `GT_ENABLE_RECORDING`; and app/src/main/cpp/CMakeLists.txt that adds `native/` and builds the shared library `gtnative` linking Oboe
-- [ ] T006 [P] Vendor PFFFT at a pinned commit into native/third_party/pffft/ with its LICENSE and a VERSION file naming the commit (research R4)
-- [ ] T007 [P] Vendor nlohmann/json (single header, pinned release) into native/third_party/json/ with LICENSE and VERSION, for label and report files in gt_eval
-- [ ] T008 [P] Add GoogleTest via `FetchContent` pinned to a release URL with SHA-256 in native/tests/CMakeLists.txt (research R12)
-- [ ] T009 [P] Add repository config: .clangd pointing at the host build's compile_commands.json (build/host), and extend .gitignore with `out/` and `testdata/recordings/`
-- [ ] T010 Create a minimal app/src/main/kotlin/com/guitartrainer/MainActivity.kt with a Compose placeholder that loads `gtnative` and shows its version string; build with `./gradlew :app:installDebug` and confirm it runs on the Redmi 9T (toolchain end-to-end check)
+- [X] T001 Install the SDK packages in the VM with `sdkmanager` per docs/dev-setup.md section 5.2 (platform-tools, latest stable platform, matching build-tools, latest NDK LTS, latest `cmake;<ver>` ≥ 3.28), and note the exact versions chosen for T002 (research R11)
+- [X] T002 Create the Gradle build: wrapper (gradlew, gradle/wrapper/), settings.gradle.kts, root build.gradle.kts, gradle.properties, and gradle/libs.versions.toml pinning AGP, Kotlin, Compose BOM, AndroidX Activity/Lifecycle, Oboe prefab AAR, and the versions from T001
+- [X] T003 Configure app/build.gradle.kts: applicationId `com.guitartrainer`, minSdk 29, compileSdk/targetSdk from T001, pinned `ndkVersion` and `externalNativeBuild.cmake.version`, ABIs arm64-v8a and armeabi-v7a, Compose enabled, prefab enabled for Oboe, build types `debug` (applicationIdSuffix `.debug`, `GT_ENABLE_RECORDING=ON`) and `release` (debug signing for development, `GT_ENABLE_RECORDING=OFF`)
+- [X] T004 Write app/src/main/AndroidManifest.xml: `RECORD_AUDIO` only, `INTERNET` removed with `tools:node="remove"`, `<profileable android:shell="true"/>`, single `MainActivity` (research R13, constitution Principle I)
+- [X] T005 [P] Create native/CMakeLists.txt: C++20, `-Wall -Wextra -Werror` for project targets, libraries `gt_common` (header-only), `gt_dsp`, Android-only `gt_engine`, option `GT_BUILD_TESTS`, option `GT_ENABLE_RECORDING`; and app/src/main/cpp/CMakeLists.txt that adds `native/` and builds the shared library `gtnative` linking Oboe
+- [X] T006 [P] Vendor PFFFT at a pinned commit into native/third_party/pffft/ with its LICENSE and a VERSION file naming the commit (research R4)
+- [X] T007 [P] Vendor nlohmann/json (single header, pinned release) into native/third_party/json/ with LICENSE and VERSION, for label and report files in gt_eval
+- [X] T008 [P] Add GoogleTest via `FetchContent` pinned to a release URL with SHA-256 in native/tests/CMakeLists.txt (research R12)
+- [X] T009 [P] Add repository config: .clangd pointing at the host build's compile_commands.json (build/host), and extend .gitignore with `out/` and `testdata/recordings/`
+- [X] T010 Create a minimal app/src/main/kotlin/com/guitartrainer/MainActivity.kt with a Compose placeholder that loads `gtnative` and shows its version string; build with `./gradlew :app:installDebug` and confirm it runs on the Redmi 9T (toolchain end-to-end check)
 
 **Checkpoint**: The app builds from the CLI, installs on the device, and loads native code.
 
