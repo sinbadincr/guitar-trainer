@@ -12,4 +12,9 @@ FetchContent_MakeAvailable(googletest)
 
 include(GoogleTest)
 
-# Test executables are added by the tasks that write them (T013, T015, T019, ...).
+file(GLOB GT_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*_test.cpp)
+add_executable(gt_tests ${GT_TEST_SOURCES})
+target_include_directories(gt_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(gt_tests PRIVATE gt_dsp gt_common GTest::gtest_main)
+gt_enable_warnings(gt_tests)
+gtest_discover_tests(gt_tests)

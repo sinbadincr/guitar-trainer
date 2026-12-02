@@ -20,11 +20,24 @@ target_include_directories(gt_common INTERFACE common/include)
 target_compile_features(gt_common INTERFACE cxx_std_20)
 
 # Pure DSP: no Android dependencies, builds and tests on the host.
+add_library(pffft STATIC third_party/pffft/pffft.c)
+target_include_directories(pffft PUBLIC third_party/pffft)
+set_target_properties(pffft PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(UNIX)
+  target_link_libraries(pffft PUBLIC m)
+endif()
+
 add_library(gt_dsp STATIC
+  dsp/src/mpm_pitch.cpp
+  dsp/src/note_mapper.cpp
+  dsp/src/spectral_frame.cpp
+  dsp/src/stabilizer.cpp
+  dsp/src/tuner_pipeline.cpp
   dsp/src/version.cpp
 )
 target_include_directories(gt_dsp PUBLIC dsp/include)
-target_link_libraries(gt_dsp PUBLIC gt_common)
+target_link_libraries(gt_dsp PUBLIC gt_common PRIVATE pffft)
+set_target_properties(gt_dsp PROPERTIES POSITION_INDEPENDENT_CODE ON)
 gt_enable_warnings(gt_dsp)
 
 # Audio engine and JNI bridge: Android only.

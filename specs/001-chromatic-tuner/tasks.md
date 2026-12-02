@@ -52,22 +52,22 @@ user story depends on these.
 
 ### Concurrency primitives
 
-- [ ] T011 [P] Implement the SPSC lock-free ring buffer (preallocated, power-of-two capacity, acquire/release atomics, no allocation after construction) in native/common/include/gt/common/spsc_ring_buffer.h, with ownership notes per data-model.md "Threading, ownership, and lifetimes"
-- [ ] T012 [P] Implement the single-writer seqlock for a trivially copyable struct in native/common/include/gt/common/seqlock.h
-- [ ] T013 [P] Write host tests for the ring buffer and seqlock, including a two-thread stress test with no lost or torn data, in native/tests/common_test.cpp
+- [X] T011 [P] Implement the SPSC lock-free ring buffer (preallocated, power-of-two capacity, acquire/release atomics, no allocation after construction) in native/common/include/gt/common/spsc_ring_buffer.h, with ownership notes per data-model.md "Threading, ownership, and lifetimes"
+- [X] T012 [P] Implement the single-writer seqlock for a trivially copyable struct in native/common/include/gt/common/seqlock.h
+- [X] T013 [P] Write host tests for the ring buffer and seqlock, including a two-thread stress test with no lost or torn data, in native/tests/common_test.cpp
 
 ### DSP pipeline (host-testable, no Android dependencies)
 
-- [ ] T014 [P] Implement the note mapper per research R7, producing data-model.md `PitchReading.midiNote`, `PitchReading.noteName`, `PitchReading.octave`, `PitchReading.cents`, and `PitchReading.inTune`, in native/dsp/include/gt/dsp/note_mapper.h and native/dsp/src/note_mapper.cpp
-- [ ] T015 [P] Write note mapper tests (A4 = 440 Hz, E2 and E6 boundaries, ±50-cent tie goes to the higher note, sharps naming, octave numbering, in-tune at exactly ±3 cents) in native/tests/note_mapper_test.cpp
-- [ ] T016 [P] Implement `SpectralFrame` (window buffer of 1200 samples, zero-padded FFT size 2048 via PFFFT, preallocated, reusable FFT output for later slices) in native/dsp/include/gt/dsp/spectral_frame.h and native/dsp/src/spectral_frame.cpp (research R3, R4; constitution Principle V)
-- [ ] T017 [P] Implement a synthetic tone generator (sine and harmonic-rich tones, cents offset, decay envelope, added noise at a given SNR) in native/tests/support/tone_generator.h
-- [ ] T018 Implement the McLeod pitch detector on `SpectralFrame` (NSDF through FFT autocorrelation, key-maximum threshold 0.93, parabolic interpolation, clarity output for data-model.md `PitchReading.clarity`) in native/dsp/include/gt/dsp/mpm_pitch.h and native/dsp/src/mpm_pitch.cpp (research R2)
-- [ ] T019 Write MPM tests over every semitone E2–E6 at 0, ±10, ±25 cents for sine and harmonic tones, asserting error ≤ ±1 cent (SC-003), no octave errors on harmonic tones, and graceful failure on noise, in native/tests/mpm_pitch_test.cpp
-- [ ] T020 [P] Implement the level gate (−50/−56 dBFS hysteresis) and onset detector (gate opening or ≥ 9 dB rise over 20 ms, increasing onset ids for data-model.md `PitchReading.onsetId`) in native/dsp/include/gt/dsp/level_gate.h, native/dsp/include/gt/dsp/onset_detector.h and native/dsp/src/ (research R6)
-- [ ] T021 Implement the stabilizer and tuner state machine (Resting/Detecting/Reading per data-model.md "Tuner state machine"; clarity thresholds 0.90/0.80; 2-hop note change; unsmoothed first reading then median of 5 hops for data-model.md `PitchReading.cents`; 300 ms to Resting for data-model.md `PitchReading.state`) in native/dsp/include/gt/dsp/stabilizer.h and native/dsp/src/stabilizer.cpp
-- [ ] T022 Implement `TunerPipeline` (hop 256 samples; gate → onset → progressive post-onset MPM → range check for data-model.md `PitchReading.frequencyHz` → note mapper → stabilizer; increments data-model.md `PitchReading.seq` on publish) in native/dsp/include/gt/dsp/tuner_pipeline.h and native/dsp/src/tuner_pipeline.cpp (research R3, R6)
-- [ ] T023 Write pipeline tests: silence and noise give no reading (SC-010), rest within 1 s after a note stops (FR-008), steady note varies ≤ ±1 cent over 1 s (SC-008), no rapid note flipping, out-of-range notes give no reading, first reading for E2 within 25 ms of samples and for notes ≥ E4 within 10 ms, in native/tests/tuner_pipeline_test.cpp
+- [X] T014 [P] Implement the note mapper per research R7, producing data-model.md `PitchReading.midiNote`, `PitchReading.noteName`, `PitchReading.octave`, `PitchReading.cents`, and `PitchReading.inTune`, in native/dsp/include/gt/dsp/note_mapper.h and native/dsp/src/note_mapper.cpp
+- [X] T015 [P] Write note mapper tests (A4 = 440 Hz, E2 and E6 boundaries, ±50-cent tie goes to the higher note, sharps naming, octave numbering, in-tune at exactly ±3 cents) in native/tests/note_mapper_test.cpp
+- [X] T016 [P] Implement `SpectralFrame` (window buffer of 1200 samples, zero-padded FFT size 2048 via PFFFT, preallocated, reusable FFT output for later slices) in native/dsp/include/gt/dsp/spectral_frame.h and native/dsp/src/spectral_frame.cpp (research R3, R4; constitution Principle V)
+- [X] T017 [P] Implement a synthetic tone generator (sine and harmonic-rich tones, cents offset, decay envelope, added noise at a given SNR) in native/tests/support/tone_generator.h
+- [X] T018 Implement the McLeod pitch detector on `SpectralFrame` (NSDF through FFT autocorrelation, key-maximum threshold 0.93, parabolic interpolation, clarity output for data-model.md `PitchReading.clarity`) in native/dsp/include/gt/dsp/mpm_pitch.h and native/dsp/src/mpm_pitch.cpp (research R2)
+- [X] T019 Write MPM tests over every semitone E2–E6 at 0, ±10, ±25 cents for sine and harmonic tones, asserting error ≤ ±1 cent (SC-003), no octave errors on harmonic tones, and graceful failure on noise, in native/tests/mpm_pitch_test.cpp
+- [X] T020 [P] Implement the level gate (−50/−56 dBFS hysteresis) and onset detector (gate opening or ≥ 9 dB rise over 20 ms, increasing onset ids for data-model.md `PitchReading.onsetId`) in native/dsp/include/gt/dsp/level_gate.h, native/dsp/include/gt/dsp/onset_detector.h and native/dsp/src/ (research R6)
+- [X] T021 Implement the stabilizer and tuner state machine (Resting/Detecting/Reading per data-model.md "Tuner state machine"; clarity thresholds 0.90/0.80; 2-hop note change; unsmoothed first reading then median of 5 hops for data-model.md `PitchReading.cents`; 300 ms to Resting for data-model.md `PitchReading.state`) in native/dsp/include/gt/dsp/stabilizer.h and native/dsp/src/stabilizer.cpp
+- [X] T022 Implement `TunerPipeline` (hop 256 samples; gate → onset → progressive post-onset MPM → range check for data-model.md `PitchReading.frequencyHz` → note mapper → stabilizer; increments data-model.md `PitchReading.seq` on publish) in native/dsp/include/gt/dsp/tuner_pipeline.h and native/dsp/src/tuner_pipeline.cpp (research R3, R6)
+- [X] T023 Write pipeline tests: silence and noise give no reading (SC-010), rest within 1 s after a note stops (FR-008), steady note varies ≤ ±1 cent over 1 s (SC-008), no rapid note flipping, out-of-range notes give no reading, first reading for E2 within 25 ms of samples and for notes ≥ E4 within 10 ms, in native/tests/tuner_pipeline_test.cpp
 
 ### Audio engine and bridge (Android)
 
