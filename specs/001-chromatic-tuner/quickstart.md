@@ -41,7 +41,8 @@ lists `RECORD_AUDIO` and not `INTERNET`.
 | Play open A at 110 Hz | "A2", ≈ 0 cents, in-tune shown |
 | Play a note ~20 cents sharp | +20 cents, needle on sharp side, no in-tune |
 | Mute the string | Rest state within 1 s |
-| 60 s silence in a quiet room | No reading appears |
+| Launch with permission granted, then play a note | First reading within 2 s of launch (SC-009) |
+| 60 s silence in a room at ≤ 40 dBA (check with a sound-level meter app) | No reading appears (SC-010) |
 | Strum a chord | Rest, or one stable note; no rapid flipping |
 | Leave the app / screen off / incoming call | Listening stops; resumes on return |
 | Tuner visible for > system timeout | Screen stays on |
@@ -66,11 +67,13 @@ Expected: coverage complete; SC-004 (≥ 98% correct note, ≥ 95% within ±3 ce
    development).
 2. Unplug USB, close scrcpy, no debugger. Start measurement mode over wireless ADB
    (contracts/dev-commands.md).
-3. Play at least 200 notes covering all six strings.
-4. Stop the app, reconnect, pull the CSV, and summarize:
+3. Start `tools/display_latency.sh <appId> out/display.json` on the host (it samples the
+   compositor over the wireless ADB connection).
+4. Play at least 200 notes covering all six strings.
+5. Stop the app and the display script, pull the CSV, and summarize:
 
    ```bash
-   python3 tools/latency_summary.py out/measurements/<file>.csv
+   python3 tools/latency_summary.py out/measurements/<file>.csv --display out/display.json
    ```
 
 Expected: app-controlled p95 ≤ 45 ms; end-to-end estimate p95 ≤ 100 ms (provisional);

@@ -31,10 +31,37 @@ Rules:
 ## `tools/latency_summary.py`
 
 ```bash
-python3 tools/latency_summary.py <file.csv> [--display-latency-ms <x>]
+python3 tools/latency_summary.py <file.csv> [--display <display.json> | --display-latency-ms <x>]
 ```
 
+`--display` reads the file written by `tools/display_latency.sh`; `--display-latency-ms` takes a
+single manual value instead. They are mutually exclusive; without either, the end-to-end
+estimate is reported as NOT EVALUATED.
+
 Prints, per stage (input, analysis, handoff, render) and for the app-controlled total: count,
-p50, p95, max in milliseconds; the end-to-end estimate when display latency is supplied or
-present; xrun count; and PASS/FAIL against the budgets (app p95 ≤ 45 ms, end-to-end p95 ≤ 100
+p50, p95, max in milliseconds; the end-to-end estimate (input + app-controlled + display p95)
+when display latency is available; xrun count; and PASS/FAIL against the budgets (app p95 ≤ 45 ms, end-to-end p95 ≤ 100
 ms, xruns = 0). Exit code 0 on PASS, 1 on FAIL, 2 on malformed input.
+
+## Display latency file: `display.json`
+
+Written by `tools/display_latency.sh <appId> <out.json>`, which samples
+`adb shell dumpsys SurfaceFlinger --latency <app layer>` about once per second during a
+measurement session and stops on Ctrl-C.
+
+```json
+{
+  "format": "gt-display/1",
+  "device": "Xiaomi M2010J19SG",
+  "layer": "com.guitartrainer/com.guitartrainer.MainActivity#0",
+  "refresh_period_ns": 16666666,
+  "frames": 3600,
+  "present_delay_ms": { "p50": 24.1, "p95": 33.0, "max": 41.7 }
+}
+```
+
+- `present_delay_ms` is actual present time minus frame-ready time per frame, from the
+  SurfaceFlinger latency columns; frames with pending fences are skipped.
+- `frames` is the number of frames used; the summary tool treats fewer than 300 as
+  insufficient and reports the end-to-end estimate as NOT EVALUATED.
+- Sampling runs over wireless ADB; record this in the measurement conditions.

@@ -282,7 +282,8 @@ connected and confirm it produces a report covering every accuracy criterion.
   ±1 cent over 1 second.
 - **SC-009**: With permission already granted, the tuner is ready to show a reading within
   2 seconds of opening the app.
-- **SC-010**: In a quiet room, no reading appears during 60 seconds of silence.
+- **SC-010**: In a quiet room (background noise ≤ 40 dBA), no reading appears during 60 seconds
+  of silence.
 - **SC-011**: A guitarist can tune all six strings of a detuned guitar to within ±3 cents using
   only the app, in under 2 minutes.
 

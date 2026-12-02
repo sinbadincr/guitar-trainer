@@ -73,12 +73,29 @@ the xrun count. Format in [contracts/measurement-csv.md](contracts/measurement-c
 
 ## ReferenceRecording and RecordingLabel
 
-- **ReferenceRecording**: float32 mono WAV + JSON sidecar (sample rate, channel count, start
-  time, input path, device, app version).
-- **RecordingLabel**: per recording, a list of segments `{note, startSec, sustainStartSec,
-  sustainEndSec}`; frames are evaluated only inside the sustain span.
+**ReferenceRecording**: float32 mono WAV plus a JSON sidecar.
 
-Formats in [contracts/recording-format.md](contracts/recording-format.md).
+| Field | Type | Rule |
+|---|---|---|
+| `sampleRate` | int | Rate the stream actually ran at (48000 on the reference device) |
+| `channels` | int | Always 1 |
+| `started` | ISO-8601 timestamp | Wall-clock start of the recording |
+| `inputPath` | enum `exclusive` / `shared` | Path the stream actually used |
+| `device`, `appVersion` | string | Informational |
+
+**RecordingLabel**: per recording, a list of segments; frames are evaluated only inside the
+sustain span.
+
+| Field | Type | Rule |
+|---|---|---|
+| `note` | string | Sharp notation with octave, E2…E6 (e.g. "F#3") |
+| `string`, `fret` | int | 1–6, 0–24 |
+| `startSec` | float | Pluck time, ≥ 0 |
+| `sustainStartSec` | float | ≥ `startSec` |
+| `sustainEndSec` | float | > `sustainStartSec`, within the recording |
+
+JSON files use snake_case for the same fields (`sample_rate`, `input_path`,
+`sustain_start_sec`, …). Formats in [contracts/recording-format.md](contracts/recording-format.md).
 
 ## AccuracyReport
 
