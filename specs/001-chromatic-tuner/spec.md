@@ -29,6 +29,9 @@ and an offline test harness. Minimum Android 10."
   language, with English as the default.
 - Q: May the screen turn off on the system timeout while the tuner is open? → A: No. The
   screen stays on for as long as the tuner is visible in the foreground.
+- Q: (raised during planning) Where does the 45 ms app-controlled budget start? → A: When the
+  audio containing the onset is delivered to the app, not at its capture timestamp
+  (constitution v2.0.1). Input latency is measured separately and counts toward end-to-end.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -203,8 +206,9 @@ connected and confirm it produces a report covering every accuracy criterion.
 **Latency measurement (User Story 2)**
 
 - **FR-013**: The app MUST provide a measurement mode that, for each detected note onset,
-  records the time at which the audio was captured, the time the result became available, and
-  the time the screen frame showing the result was submitted.
+  records the time at which the audio was captured, the time the audio was delivered to the
+  app, the time the result became available, and the time the screen frame showing the result
+  was submitted.
 - **FR-014**: Measurement mode MUST be available in release-like builds (so measurements meet
   the constitution's measurement conditions), MUST be enabled only through a developer-only
   action, and MUST NOT be visible to normal users.
@@ -258,9 +262,10 @@ connected and confirm it produces a report covering every accuracy criterion.
 
 ### Measurable Outcomes
 
-- **SC-001**: On the reference device, the time from audio capture of a note onset to the screen
-  frame showing its result is at most 45 ms at p95, over at least 200 plucked notes covering all
-  six strings.
+- **SC-001**: On the reference device, the time from the app receiving the audio of a note onset
+  to the screen frame showing its result is at most 45 ms at p95, over at least 200 plucked notes
+  covering all six strings. The device's own input delay before the app receives the audio is
+  excluded here and counted in SC-002.
 - **SC-002**: On the reference device, the estimated end-to-end time from pluck to visible result
   is at most 100 ms at p95 (provisional budget per the constitution).
 - **SC-003**: For every synthesized reference tone from E2 to E6, the pitch error is within

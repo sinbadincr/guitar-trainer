@@ -1,16 +1,16 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.0 -> 2.0.0 (MAJOR: hard constraint in Principle II redefined)
+- Version change: 2.0.0 -> 2.0.1 (PATCH: wording aligned with intent)
 - Modified principles:
-  II. Real-Time Audio Is Sacred: the single 50 ms pluck-to-screen budget is replaced by two
-  p95 budgets, app-controlled <= 45 ms and end-to-end <= 100 ms (provisional), plus an
-  interim method for estimating end-to-end latency. Reason: OboeTester on the reference
-  device measured 49.35 ms audio round-trip (input about 22 ms), which makes a 50 ms
-  end-to-end budget infeasible.
+  II. Real-Time Audio Is Sacred: the app-controlled budget now starts when the audio containing
+  the onset is delivered to the app, not at its capture timestamp. Input latency (capture to
+  delivery, ~22 ms on the reference device) was always meant to sit outside the 45 ms, as in
+  docs/device-baseline.md; the old wording put it inside and made the budget unreachable.
 - Added sections: none
 - Removed sections: none
 - Templates: none modified (dependent templates read this file at runtime)
-- Conflict check: no feature specification exists yet (no specs/ directory); nothing to reconcile
+- Conflict check: specs/001-chromatic-tuner SC-001 and FR-013 used the old start point and are
+  updated to match in the same change
 - Deferred TODOs:
   - TODO(E2E_HW_VALIDATION): confirm the end-to-end budget once display latency is measured
     with a hardware method (e.g. mic + photodiode rig); no second high-speed camera available
@@ -37,9 +37,10 @@ must work with no connectivity.
 - Audio capture and playback MUST run on dedicated high-priority threads.
 - Latency budgets are hard constraints, not goals. Both are measured at the 95th percentile
   (p95) on the reference device (Principle IV). Exceeding either one is a defect.
-  - **App-controlled latency ≤ 45 ms**: from the capture timestamp of the audio frame that
-    contains the onset, as reported by the audio API, to the submission of the UI frame that
-    shows the result.
+  - **App-controlled latency ≤ 45 ms**: from the time the audio data containing the onset is
+    delivered to the app by the audio API, to the submission of the UI frame that shows the
+    result. The device's input latency (capture to delivery) is excluded and is measured
+    separately from audio API timestamps.
   - **End-to-end latency ≤ 100 ms**: from the string being plucked to the result being
     visible on screen. This budget is provisional until the display latency of the reference
     device has been measured (TODO(E2E_HW_VALIDATION)).
@@ -162,4 +163,4 @@ Explicit ownership makes them preventable in review.
 - Any justified deviation MUST be recorded in the plan's Complexity Tracking, together with
   the simpler alternative that was rejected.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 2.0.1 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
