@@ -71,11 +71,11 @@ user story depends on these.
 
 ### Audio engine and bridge (Android)
 
-- [ ] T024 Implement `AudioInput` with Oboe (Exclusive + LowLatency, 48 kHz, mono, float, Unprocessed preset with VoiceRecognition fallback, Shared fallback, disconnect handling with reopen, xrun count). The callback only writes samples to the ring, records `{framePosition, deliverNs}`, and calls `sem_post`. Files: native/engine/audio_input.h and native/engine/audio_input.cpp (research R1, R5)
-- [ ] T025 Implement `AnalysisWorker` (raised-priority thread waiting on the semaphore, draining hops into `TunerPipeline`, publishing `PitchReading` through the seqlock) in native/engine/analysis_worker.h and native/engine/analysis_worker.cpp (research R5)
-- [ ] T026 Implement `AudioEngine` owning the ring buffers, semaphore, worker, and stream with the creation/destruction order in data-model.md "Threading, ownership, and lifetimes", in native/engine/audio_engine.h and native/engine/audio_engine.cpp
-- [ ] T027 Implement the JNI functions `create`, `start`, `stop`, `destroy`, `readLatest`, `status` with the array layouts and status codes in contracts/jni-bridge.md, in native/engine/jni_bridge.cpp
-- [ ] T028 Implement the Kotlin facade with preallocated `LongArray(8)`/`FloatArray(4)`/`IntArray` buffers and idempotent `destroy`, in app/src/main/kotlin/com/guitartrainer/nativebridge/NativeTuner.kt (contracts/jni-bridge.md)
+- [X] T024 Implement `AudioInput` with Oboe (Exclusive + LowLatency, 48 kHz, mono, float, Unprocessed preset with VoiceRecognition fallback, Shared fallback, disconnect handling with reopen, xrun count). The callback only writes samples to the ring, records `{framePosition, deliverNs}`, and calls `sem_post`. Files: native/engine/audio_input.h and native/engine/audio_input.cpp (research R1, R5)
+- [X] T025 Implement `AnalysisWorker` (raised-priority thread waiting on the semaphore, draining hops into `TunerPipeline`, publishing `PitchReading` through the seqlock) in native/engine/analysis_worker.h and native/engine/analysis_worker.cpp (research R5)
+- [X] T026 Implement `AudioEngine` owning the ring buffers, semaphore, worker, and stream with the creation/destruction order in data-model.md "Threading, ownership, and lifetimes", in native/engine/audio_engine.h and native/engine/audio_engine.cpp
+- [X] T027 Implement the JNI functions `create`, `start`, `stop`, `destroy`, `readLatest`, `status` with the array layouts and status codes in contracts/jni-bridge.md, in native/engine/jni_bridge.cpp
+- [X] T028 Implement the Kotlin facade with preallocated `LongArray(8)`/`FloatArray(4)`/`IntArray` buffers and idempotent `destroy`, in app/src/main/kotlin/com/guitartrainer/nativebridge/NativeTuner.kt (contracts/jni-bridge.md)
 
 **Checkpoint**: `ctest` passes on the host; on the device the engine starts, and `readLatest` returns readings for played notes (checked from a log line in the placeholder activity).
 

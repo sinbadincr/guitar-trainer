@@ -20,6 +20,14 @@ All calls happen on the main thread unless noted. None is called from the audio 
   [3] onsetId, [4] onsetCaptureNs, [5] onsetDeliverNs, [6] resultNs, [7] reserved`
 - `outF` (FloatArray, size 4): `[0] frequencyHz, [1] cents, [2] clarity, [3] reserved`
 
+`status` layout (`out`, IntArray, size 8): `[0] engine state (0 stopped, 1 running, 2 unavailable),
+[1] input path (0 none, 1 exclusive, 2 shared), [2] xruns, [3] sample rate, [4] burst frames,
+[5] samples dropped because the analysis thread fell behind, [6] last failed open (oboe::Result),
+[7] reserved`.
+
+The `external` functions live in `com.guitartrainer.nativebridge.NativeBridge` (an internal
+object); `NativeTuner` wraps them, owns the handle and the preallocated arrays.
+
 Status codes: `0` OK, `1` permission missing (stream open denied), `2` no input device,
 `3` stream open failed, `4` already started.
 

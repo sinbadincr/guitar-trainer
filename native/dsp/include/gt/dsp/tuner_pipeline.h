@@ -34,7 +34,6 @@ public:
     float maxFrequencyHz() const { return maxHz_; }
 
 private:
-    float sampleRate_;
     float minHz_;
     float maxHz_;
     LevelGate gate_;

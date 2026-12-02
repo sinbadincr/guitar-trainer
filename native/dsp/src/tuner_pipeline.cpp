@@ -27,8 +27,7 @@ constexpr float kE6Hz = 1318.51f;
 }  // namespace
 
 TunerPipeline::TunerPipeline(float sampleRate)
-    : sampleRate_(sampleRate),
-      minHz_(kE2Hz * std::pow(2.0f, -50.0f / 1200.0f)),
+    : minHz_(kE2Hz * std::pow(2.0f, -50.0f / 1200.0f)),
       maxHz_(kE6Hz * std::pow(2.0f, 50.0f / 1200.0f)),
       mpm_(sampleRate),
       stabilizer_(sampleRate) {}

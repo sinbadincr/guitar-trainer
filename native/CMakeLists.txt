@@ -44,6 +44,9 @@ gt_enable_warnings(gt_dsp)
 if(ANDROID)
   find_package(oboe REQUIRED CONFIG)
   add_library(gt_engine OBJECT
+    engine/analysis_worker.cpp
+    engine/audio_engine.cpp
+    engine/audio_input.cpp
     engine/jni_bridge.cpp
   )
   set_target_properties(gt_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
